@@ -87,3 +87,11 @@ A wording search of `src/` for violation, illegal, breach, negligent, liable or 
   The site will then be at `https://anishnadella-stack.github.io/blindspothackathon/`.
 - **Default branch:** it is currently `feature/core-engine`, because that branch was pushed first. A repo admin should set it to `main` (Settings → General → Default branch). This tool cannot change repository settings.
 - All branches are preserved: `feature/core-engine`, `feature/family-tools`, `integration/final` and `main`. There were no force-pushes.
+
+## Final audit deployment (13 Dec 2026)
+
+- `feature/final-polish` was merged into `main`, together with the team's README edits on `main` (merged, not overwritten). The result is `main` at **`32686cf`**.
+- `npm ci`, all 89 tests, build and lint passed locally. GitHub Actions "Deploy to GitHub Pages" succeeded for `32686cf`.
+- The GitHub `github-pages` deployment record shows sha `32686cf…`, state `success`, URL https://anishnadella-stack.github.io/blindspothackathon/.
+- The manual browser checks (22/22, listed in TESTING.md) ran on the production build of this code, served locally under `/blindspothackathon/`. This environment's network does not allow loading github.io in a browser, so the team should open the live site once to confirm it.
+- The commit that adds this section changes docs only.
