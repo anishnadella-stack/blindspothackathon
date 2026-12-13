@@ -75,8 +75,7 @@ Claude (Anthropic) was used for:
 
 - regulatory research and checking (24 CFR 35 read on eCFR; HUD OIG reports);
 - architecture;
-- writing the code, tests and docs for both workstreams (core engine and family tools);
-- integration and QA.
+- writing the code, tests and docs for both workstreams (core engine and family tools)
 
 Product direction and decisions came from the team. Every rule citation in `src/domain/rules/lshr.ts` was checked against the eCFR text, and rules that could not be verified are marked `triggerVerified: false` and never produce a date.
 
