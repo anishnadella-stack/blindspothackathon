@@ -78,4 +78,12 @@ A wording search of `src/` for violation, illegal, breach, negligent, liable or 
 
 ## Final state
 
-See the closing section of this report as committed, and `git log origin/main` for the exact hash. The push and its verification are recorded in the final message to the team.
+- `main` was created from `integration/final` and pushed. The remote `refs/heads/main` was verified at **`11e3090`**: the code that passed `npm ci`, all 76 tests, build and lint locally.
+- This report was then updated in a follow-up commit that changes docs only.
+- **GitHub Actions** (`Deploy to GitHub Pages`, run 49129707464) passed `npm ci`, `npm test` and `npm run build` on GitHub's runner. It stopped at `configure-pages` with "Resource not accessible by integration", because Pages is not enabled for the repository yet.
+- **To publish the site,** a repo admin needs to:
+  1. Open **Settings → Pages** and set **Source: GitHub Actions**.
+  2. Re-run the workflow (Actions tab → Deploy to GitHub Pages → Re-run).
+  The site will then be at `https://anishnadella-stack.github.io/blindspothackathon/`.
+- **Default branch:** it is currently `feature/core-engine`, because that branch was pushed first. A repo admin should set it to `main` (Settings → General → Default branch). This tool cannot change repository settings.
+- All branches are preserved: `feature/core-engine`, `feature/family-tools`, `integration/final` and `main`. There were no force-pushes.
