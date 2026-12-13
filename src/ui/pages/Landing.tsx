@@ -68,7 +68,8 @@ export function Landing() {
           <ul className="list">
             <li>Keeps each event (test, report, verification, investigation, repair) with its own date and source.</li>
             <li>Shows a deadline only when the starting event is recorded, and labels estimates.</li>
-            <li>Lists what is missing and which written requests could fill the gap.</li>
+            <li>Lists what is missing and drafts editable letters asking for it.</li>
+            <li>Reads the replies you get and shows which questions are still unanswered.</li>
           </ul>
         </Card>
         <Card title="What it does not do">

@@ -6,7 +6,7 @@ npm run build     # tsc -b (strict type-check) + vite build
 npm run lint      # oxlint
 ```
 
-Last verified run: **50 tests in 4 files, all passing**; build and lint are clean.
+Last verified run: **76 tests in 7 files, all passing**; build and lint are clean. Family-tool tests are described in PERSON_2_BUILD_REPORT.md, and the integration scenarios A–H are in `tests/scenarios.test.ts` (see FINAL_QA_REPORT.md).
 
 All engine tests pass an explicit `asOf` date, so results do not depend on the day they run. The demo case is built relative to that date.
 

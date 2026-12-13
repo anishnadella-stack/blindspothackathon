@@ -2,23 +2,16 @@
 
 Status as of 13 Dec 2026. This lists only what was actually run and checked.
 
-## Repository status
+## Repository status (updated at integration)
 
 | Item | Status |
 |---|---|
-| Local git repo, branch `feature/core-engine` | Done. All work is committed there; nothing is on `main`. |
-| Remote `lead-duty-blind-spot-hackathon` on GitHub | **Not pushed.** This build environment has no linked GitHub account: `gh` returned "HTTP 403: No linked GitHub account", and the repo connector reported no linked account. A browser tab being open does not authenticate terminal Git. The team needs to push from a machine with access (see below). |
-| `feature/family-tools` (Person 2) | Not available here, so it is **not integrated**. The integration slot (registry, `src/api`, Letters & replies tab) is built and tested with a stub tool. |
-| Hosting (GitHub Pages) | Not deployed. The build is static, with `base: './'`. |
+| Remote | `anishnadella-stack/blindspothackathon` |
+| `feature/core-engine` | Pushed and verified on GitHub (`753872b`) |
+| `feature/family-tools` | Pushed and verified (`10aecd1`) |
+| Integration and `main` | See INTEGRATION_REPORT.md and FINAL_QA_REPORT.md |
 
-### To publish (from a machine with GitHub access)
-
-```bash
-git remote add origin https://github.com/<owner>/lead-duty-blind-spot-hackathon.git
-git push -u origin feature/core-engine
-```
-
-Then open a PR into `main`. Don't force-push. Note for the hackathon's "started after the phrase dropped" rule: all commits here were made after kickoff. The repo history is the evidence, so keep it intact.
+An earlier draft of this report said that nothing had been pushed. That was true at the time: no GitHub account was linked to the build session. Once the account was connected, the branch was pushed.
 
 ## What was built
 
@@ -43,7 +36,7 @@ Then open a PR into `main`. Don't force-push. Note for the hackathon's "started 
 
 ## Verified
 
-- `npm test`: 50/50 passing (dates, engine, store/validation, UI).
+- `npm test` (core suites at the time): 50/50 passing. After integration, the full suite is 76/76.
 - `npm run build`: strict type-check plus production build succeed.
 - `npm run lint` (oxlint): clean.
 - The production preview renders all pages at desktop and phone width with no console errors (headless Chrome screenshots).
@@ -66,7 +59,4 @@ These are deliberate; don't claim otherwise in the demo.
 
 ## Next steps
 
-1. Push `feature/core-engine` (above), and Person 2 branches from it.
-2. Do a manual browser pass: upload a PDF and a photo, open them, delete them, and print the record.
-3. When `feature/family-tools` is pushed: merge into `feature/core-engine`, run test, build and lint, run QA through the demo flows, then merge to `main` and deploy to Pages.
-4. Record the 2-minute video on the demo case, naming others working on the problem (HUD OIG, local health departments, legal aid).
+See FINAL_QA_REPORT.md, "Remaining limitations".
