@@ -23,7 +23,7 @@ const TABS = [
   { id: 'evidence', label: 'Case record' },
 ] as const;
 
-function DeleteControls({ caseId }: { caseId: string }) {
+export function DeleteControls({ caseId }: { caseId: string }) {
   const [confirm, setConfirm] = useState<'case' | 'all' | null>(null);
   if (confirm) {
     return (
@@ -83,7 +83,6 @@ export default function App() {
             <p className="eyebrow">{c.isDemo ? 'Demo case' : 'Your case'}</p>
             <h1 className="case-title">{c.title}</h1>
           </div>
-          <DeleteControls caseId={c.caseId} />
         </div>
         {c.isDemo && (
           <div className="demo-banner no-print" role="note">
@@ -104,7 +103,18 @@ export default function App() {
         </nav>
         <h2 className="sr-only">{current.label}</h2>
         {current.id === 'overview' && <Overview c={c} a={a} />}
-        {current.id === 'facts' && <Facts key={c.caseId} c={c} />}
+        {current.id === 'facts' && (
+          <>
+            <Facts key={c.caseId} c={c} />
+            <section className="card danger-zone" aria-labelledby="dz">
+              <h2 className="card-title" id="dz">
+                Delete data
+              </h2>
+              <p className="small">Deleting removes this case, its letters, replies, reminders and uploaded files from this device. Download a complete backup first (Case record) if you may need it.</p>
+              <DeleteControls caseId={c.caseId} />
+            </section>
+          </>
+        )}
         {current.id === 'timeline' && <Timeline c={c} a={a} />}
         {current.id === 'deadlines' && <Deadlines c={c} a={a} />}
         {current.id === 'documents' && <Documents c={c} a={a} />}

@@ -45,7 +45,7 @@ export function extractDates(sentence: string, defaultYear: number): FoundDate[]
     const y = m[3] ? Number(m[3]) : defaultYear;
     push(m[0], validDate(y, mon, Number(m[2])), !m[3]);
   }
-  for (const m of sentence.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${monthName}\\.?(?:,?\\s+(\\d{4}))?`, 'gi'))) {
+  for (const m of sentence.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${monthName}\\.?(?:,?\\s+(\\d{4}))?`, 'gi'))) {
     const mon = MONTHS[m[2].slice(0, 3).toLowerCase()];
     const y = m[3] ? Number(m[3]) : defaultYear;
     push(m[0], validDate(y, mon, Number(m[1])), !m[3]);
@@ -64,7 +64,7 @@ export function splitSentences(text: string): string[] {
   return text
     .replace(/\r/g, '')
     .split(/\n+/)
-    .flatMap((line) => line.split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/))
+    .flatMap((line) => line.split(/(?<=[.!?;])\s+(?=[A-Za-z0-9"“(])/))
     .map((s) => s.trim())
     .filter((s) => s.length > 2 && /[a-z]/i.test(s));
 }
@@ -84,8 +84,8 @@ const TOPIC_PATTERNS: Record<QuestionTopic, RegExp> = {
 };
 
 const FUTURE = /\b(will|shall|plan(?:s|ned)? to|(?:is|are|has been|have been) scheduled|going to|expect(?:s|ed)? to|intend(?:s|ed)? to|we'll|i'll|upcoming|by (?:next|the end of))\b/i;
-const PAST = /\b(was|were|has been|have been|had been|completed|conducted|performed|done|finished|inspected|verified|confirmed|reported|received|repaired|sent)\b/i;
-const NOT_DONE = /\b(not (?:yet )?(?:been )?(?:completed|done|scheduled|performed|verified|received)|has not|have not|hasn't|haven't|no (?:record|report) (?:of|is))\b/i;
+const PAST = /\b(was|were|has been|have been|had been|completed|conducted|performed|done|finished|inspected|verified|confirmed|reported|received|repaired|sent|took place|occurred|visited|tested|sampled)\b/i;
+const NOT_DONE = /\b(not (?:yet )?(?:been )?(?:completed|done|scheduled|performed|verified|received)|has not|have not|hasn't|haven't|no (?:record|report) (?:of|is)|pending|still waiting|awaiting)\b/i;
 
 const AMBIGUOUS: { re: RegExp; why: string }[] = [
   { re: /\binspect(?:ion|ed)\b/i, why: 'An “inspection” is not necessarily an environmental investigation (a risk assessment that looks for the source of lead). You may want to ask what kind of inspection it was and who did it.' },
@@ -93,10 +93,14 @@ const AMBIGUOUS: { re: RegExp; why: string }[] = [
   { re: /\bpassed\b/i, why: '“Passed” could refer to many kinds of inspections. It does not by itself show that the unit was checked for lead hazards.' },
   { re: /\bsoon\b|\bas soon as possible\b|\basap\b|\bin a timely (?:manner|fashion)\b|\bshortly\b|\bin the near future\b|\bat (?:a|some) later (?:date|time)\b/i, why: 'No specific date is given.' },
   { re: /\blooking into\b|\bbeing (?:handled|addressed|reviewed)\b|\btaking (?:appropriate|necessary) (?:steps|action)\b|\bwill be addressed\b/i, why: 'This does not say what is being done or when.' },
-  { re: /\bin compliance\b|\bcomplies?\b|\bmeets? (?:all )?(?:the )?requirements\b/i, why: 'This is the writer’s own conclusion. Lead Duty cannot check it; ask which records support it.' },
+  { re: /\b(?:taken|followed|completed|done|met) (?:all|every|the) (?:required|necessary|appropriate|applicable|needed) (?:steps|actions|requirements|procedures)\b|\beverything (?:that is |that was )?(?:required|necessary)\b|\bhandled (?:appropriately|properly|accordingly)\b|\bas required\b/i, why: 'This says steps were taken but does not say which steps, when, or by whom. You could ask for the dates and the written records of each step.' },
+  { re: /\bvisual(?:ly)? (?:inspect|assess|check|look)/i, why: 'A visual check looks at the condition of paint. It is not an environmental investigation and does not test for lead.' },
+  { re: /\bHQS\b|housing quality standards?/i, why: 'A Housing Quality Standards (HQS) inspection is a routine voucher inspection. It is not the same as an environmental investigation for a child with an elevated blood lead level.' },
+  { re: /\bin compliance\b|\bcomplies?\b|\bcomplied\b|\bmeets? (?:all )?(?:the )?requirements\b/i, why: 'This is the writer’s own conclusion. Lead Duty cannot check it; ask which records support it.' },
   { re: /\bpaint\b.*\b(?:peeling|chipping|cracked|deteriorat)|\b(?:peeling|chipping|cracked|deteriorat)\w*\b.*\bpaint\b/i, why: 'The condition of paint alone does not show whether lead is present. Only testing can.' },
 ];
 
+const RELATIVE = /\b(today|yesterday|tomorrow|this week|next (?:week|month|monday|tuesday|wednesday|thursday|friday)|last (?:week|month)|within (?:\d+|a few|several) (?:business |calendar |working )?(?:days|weeks)|in (?:\d+|a few|several) (?:days|weeks))\b/i;
 const DOCUMENT_WORDS = /\b(report|clearance|results|certificate|invoice|letter|records?|copy|documentation|photos?)\b/i;
 const ATTACHED = /\b(attached|enclosed|included with this|see the attached)\b/i;
 const WILL_SEND = /\bwill (?:send|mail|email|provide|forward|share)\b/i;
@@ -159,6 +163,8 @@ export function checkResponse({ text, responseDate, questions, leadCase }: Check
         dateNote: d.yearAssumed ? `No year was written; Lead Duty assumed ${year}.` : null,
         relatedEventType: evType,
         dismissed: false,
+        confidence: d.iso ? (d.yearAssumed ? 'medium' : 'high') : 'low',
+        matchesTimeline: !!(d.iso && evType && recorded(evType).includes(d.iso)),
       });
 
       if (!d.iso) continue;
@@ -201,6 +207,21 @@ export function checkResponse({ text, responseDate, questions, leadCase }: Check
           dismissed: false,
         });
       }
+    }
+
+    const rel = s.match(RELATIVE);
+    if (rel && !dates.length) {
+      findings.push({
+        id: fid(),
+        kind: 'date',
+        quote: s,
+        interpretation: `Uses a relative time (“${rel[0]}”), so the actual date depends on when the reply was written. You could ask for a specific date.`,
+        date: null,
+        dateNote: null,
+        relatedEventType: evType,
+        dismissed: false,
+        confidence: 'low',
+      });
     }
 
     if (isFuture) {
@@ -261,7 +282,6 @@ export function checkResponse({ text, responseDate, questions, leadCase }: Check
 
   const counts = (k: Finding['kind']) => findings.filter((f) => f.kind === k).length;
   const summary: string[] = [];
-  summary.push(`The reply has ${sentences.length} sentence${sentences.length === 1 ? '' : 's'}.`);
   const said: string[] = [];
   for (const s of sentences) {
     const ev = eventTypeFor(s);
@@ -289,6 +309,12 @@ export function checkResponse({ text, responseDate, questions, leadCase }: Check
   if (counts('inconsistency')) summary.push(`${counts('inconsistency')} date${counts('inconsistency') > 1 ? 's do' : ' does'} not match your timeline or the reply’s own date.`);
   if (counts('ambiguity')) summary.push(`${counts('ambiguity')} statement${counts('ambiguity') > 1 ? 's use' : ' uses'} general wording that may need clarifying.`);
 
+  if (summary.length === 0) summary.push('Lead Duty did not find dates, promises, documents or answers to your questions in this reply.');
+  const DEFAULT_CONF: Record<Finding['kind'], 'high' | 'medium' | 'low'> = { date: 'medium', commitment: 'medium', document: 'medium', next_step: 'medium', ambiguity: 'high', inconsistency: 'medium' };
+  for (const f of findings) {
+    if (!f.confidence) f.confidence = f.kind === 'document' && ATTACHED.test(f.quote) ? 'high' : DEFAULT_CONF[f.kind];
+  }
+  for (const r of questionResults) r.confidence = r.status === 'partly_answered' ? 'low' : 'medium';
   return { summary, findings, questionResults };
 }
 

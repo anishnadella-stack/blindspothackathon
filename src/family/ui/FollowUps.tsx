@@ -30,8 +30,18 @@ export function FollowUps({ leadCase: c, analysis: a }: FamilyToolProps) {
   const history = [...fam.communications].sort((x, y) => (x.date ?? '9999').localeCompare(y.date ?? '9999'));
   const reminders = [...fam.reminders].sort((x, y) => Number(x.done) - Number(y.done) || (x.targetDate ?? '9999').localeCompare(y.targetDate ?? '9999'));
 
+  const unchecked = fam.communications.filter((m) => m.direction === 'received' && !fam.checks.some((k) => k.commId === m.id && k.reviewed));
   return (
     <div className="stack">
+      {unchecked.length > 0 && (
+        <div className="notice notice-warn" role="status">
+          You have {unchecked.length} repl{unchecked.length === 1 ? 'y' : 'ies'} that {unchecked.length === 1 ? 'has' : 'have'} not been checked, so the
+          question statuses below may be out of date.{' '}
+          <button className="link-btn" onClick={() => openFamilyTool('checker')}>
+            Check {unchecked.length === 1 ? 'it' : 'them'} now
+          </button>
+        </div>
+      )}
       <section className="card">
         <h3 className="card-title">Questions still open ({open.length})</h3>
         {qs.length === 0 ? (

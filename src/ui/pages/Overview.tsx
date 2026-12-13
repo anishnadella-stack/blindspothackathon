@@ -88,7 +88,7 @@ export function Overview({ a }: { c: LeadCase; a: CaseAnalysis }) {
             <tr>
               <th scope="col">Step</th>
               <th scope="col">Status</th>
-              <th scope="col">Date</th>
+              <th scope="col">Due date</th>
             </tr>
           </thead>
           <tbody>
@@ -98,7 +98,7 @@ export function Overview({ a }: { c: LeadCase; a: CaseAnalysis }) {
                 <td>
                   <Badge tone={OBLIGATION_STATE_LABELS[o.state].tone}>{OBLIGATION_STATE_LABELS[o.state].label}</Badge>
                 </td>
-                <td>{o.deadlineDate ? `${formatDate(o.deadlineDate)}${o.deadlineIsEstimate ? ' (estimate)' : ''}` : '—'}</td>
+                <td>{o.deadlineDate ? `${formatDate(o.deadlineDate)} (calculated${o.deadlineIsEstimate ? ', estimate' : ''})` : '—'}</td>
               </tr>
             ))}
           </tbody>

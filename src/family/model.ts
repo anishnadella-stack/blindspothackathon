@@ -81,6 +81,10 @@ export interface Finding {
   /** Event type the statement seems to describe, if any. */
   relatedEventType: string | null;
   dismissed: boolean;
+  /** How sure Lead Duty is about its reading. Every finding should still be checked by the family. */
+  confidence?: 'high' | 'medium' | 'low';
+  /** True when the date already matches an event of the same type on the timeline. */
+  matchesTimeline?: boolean;
 }
 
 export interface QuestionResult {
@@ -90,6 +94,7 @@ export interface QuestionResult {
   status: Exclude<QuestionStatus, 'awaiting' | 'resolved_by_family'>;
   quote: string | null;
   interpretation: string;
+  confidence?: 'high' | 'medium' | 'low';
 }
 
 export interface ResponseCheck {

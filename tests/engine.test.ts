@@ -138,7 +138,7 @@ describe('duty engine: triggers', () => {
     c.events.push(makeEvent('INVESTIGATION_COMPLETED', { date: '2026-11-25', status: 'confirmed' }));
     const inv = ob(c, 'ENVIRONMENTAL_INVESTIGATION');
     expect(inv.state).toBe('COMPLETION_REPORTED');
-    expect(inv.explanation).toContain('does not establish a violation');
+    expect(inv.explanation).toContain('does not show that anyone broke a rule');
   });
 
   it('starts the 30-day hazard reduction period only from the report-received date', () => {

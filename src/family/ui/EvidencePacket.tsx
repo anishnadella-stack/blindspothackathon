@@ -5,7 +5,7 @@ import { packetText, SECTIONS, type Section } from '../packet';
 
 export function EvidencePacket({ leadCase: c, analysis: a }: FamilyToolProps) {
   const fam = useFamilyData(c.caseId);
-  const [include, setInclude] = useState<Set<Section>>(new Set(SECTIONS.map((s) => s.id)));
+  const [include, setInclude] = useState<Set<Section>>(new Set(SECTIONS.map((s) => s.id).filter((id) => id !== 'result')));
   const toggle = (id: Section) => {
     const n = new Set(include);
     if (n.has(id)) n.delete(id);
@@ -30,7 +30,7 @@ export function EvidencePacket({ leadCase: c, analysis: a }: FamilyToolProps) {
         <h3 className="card-title">Build a packet</h3>
         <p className="small">
           For a legal aid office, a health department case worker or another helper. It contains only what is in your case, with the source of each
-          fact. It never includes your child’s name or birth date (Lead Duty does not collect them). Uploaded files are not inside the packet; attach
+          fact. It never includes your child’s name or birth date (Lead Duty does not collect them), and it leaves out the blood lead number unless you tick it. Letters you sent may still mention it. Uploaded files are not inside the packet; attach
           copies separately.
         </p>
         <fieldset className="field">

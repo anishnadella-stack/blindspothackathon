@@ -21,20 +21,23 @@ function ObligationCard({ o }: { o: Obligation }) {
         <dd>
           {o.triggerDate ? (
             <>
-              {formatDate(o.triggerDate)} {o.triggerStatus && <Badge tone={o.triggerStatus === 'confirmed' ? 'ok' : 'info'}>{STATUS_LABELS[o.triggerStatus]}</Badge>}{' '}
+              {formatDate(o.triggerDate)} {o.triggerStatus && <Badge tone={o.triggerStatus === 'confirmed' ? 'ok' : 'info'}>{`Event date ${STATUS_LABELS[o.triggerStatus].toLowerCase()}`}</Badge>}{' '}
               {o.triggerSource && <span className="small">{SOURCE_LABELS[o.triggerSource]}</span>}
             </>
           ) : (
             'None recorded'
           )}
         </dd>
-        <dt>Date</dt>
+        <dt>Date the step is due</dt>
         <dd>
           {o.deadlineDate ? (
-            <strong>
-              {formatDate(o.deadlineDate)}
-              {o.deadlineIsEstimate && ' (estimate, based on an unconfirmed date)'}
-            </strong>
+            <>
+              <strong>
+                {formatDate(o.deadlineDate)}
+                {o.deadlineIsEstimate && ' (estimate, based on an unconfirmed date)'}
+              </strong>{' '}
+              <Badge tone="info">Calculated by Lead Duty</Badge>
+            </>
           ) : o.deadlineKind === 'immediately' ? (
             'The rule says "immediately"; no number of days is given.'
           ) : (
