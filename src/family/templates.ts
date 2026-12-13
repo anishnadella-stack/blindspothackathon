@@ -97,7 +97,7 @@ export function buildLetterDraft(c: LeadCase, a: CaseAnalysis, kind: LetterKind,
   if (!party?.name) missing.push(`Name of the ${ROLE_LABELS[recipientRole]} (add it under Case facts, or type it into the letter).`);
 
   const pathway = c.housing.pathway !== 'unknown' ? PATHWAYS[c.housing.pathway] : null;
-  const housingLine = pathway ? `I live in housing that receives HUD assistance (${pathway.label.toLowerCase()}).` : 'I live in housing that receives HUD assistance [type of assistance, for example a Housing Choice Voucher].';
+  const housingLine = pathway ? `My home receives HUD assistance through this program: ${pathway.label}.` : 'My home receives HUD assistance through this program: [type of assistance, for example a Housing Choice Voucher].';
   if (!pathway) missing.push('Type of housing assistance (Case facts).');
 
   const bl = c.bloodLead;
@@ -194,4 +194,22 @@ export function guessTopic(text: string): { topic: QuestionTopic; need: AnswerNe
   if (/investigat|inspect/.test(t)) return { topic: /when|date|schedul/.test(t) ? 'investigation_date' : 'investigation_status', need };
   if (/who|responsible|contact/.test(t)) return { topic: 'responsible_party', need };
   return { topic: 'other', need };
+}
+
+const TOPIC_COVERED_BY: Partial<Record<QuestionTopic, keyof typeof EVENT_CATALOG>> = {
+  verification: 'VERIFICATION_OCCURRED',
+  verification_date: 'VERIFICATION_OCCURRED',
+  investigation_date: 'INVESTIGATION_COMPLETED',
+  investigation_status: 'INVESTIGATION_COMPLETED',
+  hazard_reduction: 'HAZARD_REDUCTION_COMPLETED',
+  reporting_health_dept: 'REPORTED_TO_HEALTH_DEPT',
+  reporting_hud: 'REPORTED_TO_HUD',
+};
+
+/** A confirmed, dated timeline event that may already answer a question (so a follow-up may not need it). */
+export function timelineAnswer(c: LeadCase, topic: QuestionTopic): string | null {
+  const t = TOPIC_COVERED_BY[topic];
+  if (!t) return null;
+  const e = c.events.find((x) => x.type === t && x.status === 'confirmed' && x.date);
+  return e ? `Your timeline already has a confirmed date for “${EVENT_CATALOG[t].label}” (${formatDate(e.date)}).` : null;
 }

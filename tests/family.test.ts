@@ -190,3 +190,16 @@ describe('family store and packet', () => {
     expect(text).not.toMatch(/Environmental investigation completed \|/);
   });
 });
+
+describe('follow-up de-duplication', () => {
+  it('shows a question repeated in a follow-up once, with its first-asked date and current status', () => {
+    const c = covered();
+    const base = { dateStatus: 'claimed' as const, counterpartRole: 'housing_agency' as const, counterpartName: 'X', body: '', inReplyTo: null, eventId: null, documentId: null, createdAt: '' };
+    addCommunication(c.caseId, { ...base, id: 'a', direction: 'sent', date: '2026-11-01', subject: 'First', letterKind: 'REQUEST_VERIFICATION', questions: [{ ...QUESTIONS[1].q, id: 'qa', status: 'partly_answered' }] });
+    addCommunication(c.caseId, { ...base, id: 'b', direction: 'sent', date: '2026-12-01', subject: 'Follow-up', letterKind: 'FOLLOW_UP', questions: [{ ...QUESTIONS[1].q, id: 'qb', status: 'awaiting' }] });
+    const open = openQuestions(getFamilyData(c.caseId));
+    expect(open).toHaveLength(1);
+    expect(open[0].q.id).toBe('qb');
+    expect(open[0].firstAsked).toBe('2026-11-01');
+  });
+});

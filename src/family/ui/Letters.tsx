@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { addDocument, addEvent, formatDate, linkDocumentToEvent, todayISO, type CaseEventType, type FamilyToolProps, type FactStatus } from '../../api';
 import { addCommunication, familyId, openQuestions, useFamilyData } from '../familyStore';
 import type { LetterKind } from '../model';
-import { buildLetterDraft, guessTopic, LETTER_LABELS, letterAsText, toTrackedQuestions, type QuestionSpec } from '../templates';
+import { buildLetterDraft, guessTopic, LETTER_LABELS, letterAsText, timelineAnswer, toTrackedQuestions, type QuestionSpec } from '../templates';
 import { consumeLetterIntent } from '../intent';
 
 function copy(text: string): Promise<boolean> {
@@ -47,7 +47,7 @@ export function Letters({ leadCase: c, analysis: a }: FamilyToolProps) {
   const all = Object.keys(LETTER_LABELS) as LetterKind[];
 
   const [kind, setKind] = useState<LetterKind | ''>(() => consumeLetterIntent() ?? options[0] ?? '');
-  const [followIds, setFollowIds] = useState<string[]>(() => open.map(({ q }) => q.id));
+  const [followIds, setFollowIds] = useState<string[]>(() => open.filter(({ q }) => !timelineAnswer(c, q.topic)).map(({ q }) => q.id));
   const [draft, setDraft] = useState<{ subject: string; body: string; questions: QuestionSpec[]; recipient: string } | null>(null);
   const [meta, setMeta] = useState<{ missing: string[]; cautions: string[]; role: string } | null>(null);
   const [sentDate, setSentDate] = useState(todayISO());
@@ -105,7 +105,7 @@ export function Letters({ leadCase: c, analysis: a }: FamilyToolProps) {
         <h3 className="card-title">1. Choose a letter</h3>
         {options.length === 0 && <p className="small">Lead Duty has no suggested letters right now. You can still pick any letter below.</p>}
         <div className="field">
-          <label htmlFor="letter-kind">Letter</label>
+          <label htmlFor="letter-kind">Which letter?</label>
           <select id="letter-kind" value={kind} onChange={(e) => { setKind(e.target.value as LetterKind); setDraft(null); }}>
             <option value="" disabled>
               Choose a letter
@@ -138,7 +138,10 @@ export function Letters({ leadCase: c, analysis: a }: FamilyToolProps) {
               open.map(({ q, comm }) => (
                 <label key={q.id} className="radio">
                   <input type="checkbox" checked={followIds.includes(q.id)} onChange={(e) => setFollowIds(e.target.checked ? [...followIds, q.id] : followIds.filter((x) => x !== q.id))} />
-                  {q.text} <span className="small">(asked {comm.date ? formatDate(comm.date) : 'on an unknown date'})</span>
+                  <span>
+                    {q.text} <span className="small">(asked {comm.date ? formatDate(comm.date) : 'on an unknown date'})</span>
+                    {timelineAnswer(c, q.topic) && <span className="small block-note">{timelineAnswer(c, q.topic)} You may not need to ask again.</span>}
+                  </span>
                 </label>
               ))
             )}
@@ -197,7 +200,7 @@ export function Letters({ leadCase: c, analysis: a }: FamilyToolProps) {
             </button>
           </fieldset>
           <div className="field">
-            <label htmlFor="letter-body">Letter</label>
+            <label htmlFor="letter-body">Letter text</label>
             <textarea
               id="letter-body"
               className="letter-body"

@@ -268,9 +268,14 @@ export function checkResponse({ text, responseDate, questions, leadCase }: Check
     if (!ev) continue;
     const ds = extractDates(s, year).filter((d) => d.iso);
     const when = ds.length ? ` (${ds.map((d) => formatDate(d.iso)).join(', ')})` : ' (no date given)';
-    if (FUTURE.test(s)) said.push(`Says this will happen: ${EVENT_CATALOG[ev].label.toLowerCase()}${when}.`);
-    else if (NOT_DONE.test(s)) said.push(`Says this has not happened yet: ${EVENT_CATALOG[ev].label.toLowerCase()}.`);
-    else if (PAST.test(s)) said.push(`Says this happened: ${EVENT_CATALOG[ev].label.toLowerCase()}${when}.`);
+    // Use the reply's own word when it only says "inspection".
+    const what =
+      ev === 'INVESTIGATION_COMPLETED' && /inspect/i.test(s) && !/investigat/i.test(s)
+        ? 'an inspection (the reply does not say it was an environmental investigation)'
+        : EVENT_CATALOG[ev].label.toLowerCase();
+    if (FUTURE.test(s)) said.push(`Says this will happen: ${what}${when}.`);
+    else if (NOT_DONE.test(s)) said.push(`Says this has not happened yet: ${what}.`);
+    else if (PAST.test(s)) said.push(`Says this happened: ${what}${when}.`);
   }
   summary.push(...[...new Set(said)]);
   if (counts('commitment')) summary.push(`Promises ${counts('commitment')} future action${counts('commitment') > 1 ? 's' : ''}.`);

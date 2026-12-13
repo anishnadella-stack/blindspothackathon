@@ -33,3 +33,5 @@ details summary { cursor: pointer; }
   .fu-side { align-items: flex-start; }
 }
 @media print { .packet .packet-pre { font-size: 10pt; } }
+.block-note { display: block; color: var(--ok); margin-top: 0.15rem; }
+.radio > span { display: inline; }

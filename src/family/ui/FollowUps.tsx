@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { formatDate, openFamilyTool, todayISO, type FamilyToolProps } from '../../api';
+import { formatDate, OBLIGATION_STATE_LABELS, openFamilyTool, todayISO, type FamilyToolProps } from '../../api';
 import { addReminder, allQuestions, familyId, openQuestions, removeReminder, updateQuestion, updateReminder, useFamilyData } from '../familyStore';
 import type { QuestionStatus } from '../model';
+import { timelineAnswer } from '../templates';
 
 const Q_LABELS: Record<QuestionStatus, string> = {
   awaiting: 'Waiting for a reply',
@@ -37,17 +38,21 @@ export function FollowUps({ leadCase: c, analysis: a }: FamilyToolProps) {
           <p className="small">When you save a letter you sent, its questions appear here.</p>
         ) : (
           <ul className="fu-list">
-            {qs.map(({ q, comm }) => {
-              const age = daysSince(comm.date);
+            {qs.map(({ q, comm, firstAsked }) => {
+              const age = daysSince(firstAsked ?? comm.date);
               return (
                 <li key={q.id} className="fu-item">
                   <div>
                     <p className="fu-q">{q.text}</p>
                     <p className="small">
-                      Asked {comm.date ? formatDate(comm.date) : 'on an unknown date'} in “{comm.subject}”
+                      {firstAsked && firstAsked !== comm.date ? `First asked ${formatDate(firstAsked)}; asked again ` : 'Asked '}
+                      {comm.date ? formatDate(comm.date) : 'on an unknown date'} in “{comm.subject}”
                       {age !== null && q.status !== 'appears_answered' && q.status !== 'resolved_by_family' ? ` · ${age} day${age === 1 ? '' : 's'} ago` : ''}
                     </p>
                     {q.answerQuote && <blockquote className="reply-quote">“{q.answerQuote}”</blockquote>}
+                    {q.status !== 'appears_answered' && q.status !== 'resolved_by_family' && timelineAnswer(c, q.topic) && (
+                      <p className="small block-note">{timelineAnswer(c, q.topic)} If that answers it, mark it resolved.</p>
+                    )}
                   </div>
                   <div className="fu-side">
                     <span className={`badge badge-${Q_TONE[q.status]}`}>{Q_LABELS[q.status]}</span>
@@ -150,7 +155,8 @@ export function FollowUps({ leadCase: c, analysis: a }: FamilyToolProps) {
             {ruleDates.map((o) => (
               <li key={o.ruleId}>
                 <strong>{o.title}</strong>: {formatDate(o.deadlineDate)}
-                {o.deadlineIsEstimate ? ' (estimate)' : ''} <span className="small">· {o.citation}</span>
+                {o.deadlineIsEstimate ? ' (estimate)' : ''} <span className={`badge badge-${OBLIGATION_STATE_LABELS[o.state].tone}`}>{OBLIGATION_STATE_LABELS[o.state].label}</span>{' '}
+                <span className="small">· {o.citation}</span>
               </li>
             ))}
           </ul>

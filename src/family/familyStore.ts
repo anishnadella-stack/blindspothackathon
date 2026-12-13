@@ -114,11 +114,27 @@ export function removeReminder(caseId: string, id: string): void {
   updateFamilyData(caseId, (d) => ({ ...d, reminders: d.reminders.filter((r) => r.id !== id) }));
 }
 
-/** All questions from sent letters, newest letter first. */
-export function allQuestions(d: FamilyData): { q: TrackedQuestion; comm: Communication }[] {
-  return d.communications
+const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Questions from sent letters. A question repeated in a later follow-up letter is shown once:
+ * the latest copy (its status is the current one), with the date it was first asked.
+ */
+export function allQuestions(d: FamilyData): { q: TrackedQuestion; comm: Communication; firstAsked: string | null }[] {
+  const sent = d.communications
     .filter((c) => c.direction === 'sent')
-    .flatMap((comm) => comm.questions.map((q) => ({ q, comm })));
+    .map((comm, i) => ({ comm, i }))
+    .sort((a, b) => (a.comm.date ?? '0000').localeCompare(b.comm.date ?? '0000') || a.i - b.i)
+    .map((x) => x.comm);
+  const byText = new Map<string, { q: TrackedQuestion; comm: Communication; firstAsked: string | null }>();
+  for (const comm of sent) {
+    for (const q of comm.questions) {
+      const k = norm(q.text);
+      const prev = byText.get(k);
+      byText.set(k, { q, comm, firstAsked: prev ? prev.firstAsked : comm.date });
+    }
+  }
+  return [...byText.values()];
 }
 
 export function openQuestions(d: FamilyData) {

@@ -41,7 +41,7 @@ export function packetText(c: LeadCase, a: CaseAnalysis, fam: FamilyData, includ
     L.push(`Built before 1978: ${c.property.builtBefore1978}`);
     L.push(`Blood lead result: ${c.bloodLead.value ?? 'not entered'} ${unit(c.bloodLead.unit)}, ${c.bloodLead.sampleType}, ${c.bloodLead.confirmation}; drawn ${formatDate(c.bloodLead.testDate)}`);
     L.push(`Does the rule possibly apply? ${a.eligibility.status.replace('_', ' ')}`);
-    if (a.unknowns.length) L.push(`Still unknown: ${a.unknowns.join(' ')}`);
+    if (a.unknowns.length) L.push('Still unknown:', ...a.unknowns.map((u) => `- ${u}`));
   }
   if (include.has('timeline')) {
     h('Timeline of events');
@@ -79,7 +79,7 @@ export function packetText(c: LeadCase, a: CaseAnalysis, fam: FamilyData, includ
   if (include.has('questions')) {
     h('Unanswered questions');
     const open = allQuestions(fam).filter(({ q }) => q.status !== 'appears_answered' && q.status !== 'resolved_by_family');
-    for (const { q, comm } of open) L.push(`- ${q.text} (asked ${comm.date ? formatDate(comm.date) : 'date unknown'}; ${Q_TEXT[q.status]})`);
+    for (const { q, comm, firstAsked } of open) L.push(`- ${q.text} (first asked ${firstAsked ? formatDate(firstAsked) : 'date unknown'}${firstAsked !== comm.date ? `, asked again ${comm.date ? formatDate(comm.date) : 'date unknown'}` : ''}; ${Q_TEXT[q.status]})`);
     if (!open.length) L.push('None.');
   }
   if (include.has('followups')) {
