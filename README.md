@@ -41,25 +41,6 @@ The build is a static site (`base: './'`), so it can be hosted on GitHub Pages o
 
 Pushing to `main` deploys the site to GitHub Pages (`.github/workflows/pages.yml`).
 
-## Demo walkthrough (about 2 minutes)
-
-The demo case, "Maria", is entirely made up: the people, agencies, documents and dates are fictional. Dates are set relative to today.
-
-1. On the start page, choose **Explore the demo case**.
-2. **Overview:** the rule likely applies; the 15-day period started at verification, not at the blood test or the family's letter.
-3. **Timeline:** each event has a source and a confirmation status. The "inspection" is marked as not yet confirmed.
-4. **Steps & dates:** citations, counting rules, and "date passed, no record of completion" (never "violation").
-5. **Letters & replies → Response Checker:** check the agency's reply. It finds:
-   - 1 question not addressed and 2 partly answered;
-   - "inspection" is not necessarily an environmental investigation;
-   - "the unit is fine" doesn't say what was tested;
-   - a report was promised with no date.
-   Then save.
-6. **Follow-ups:** add a personal reminder, then **Draft a follow-up letter**. Edit it and save it as sent.
-7. **Evidence packet:** print or download everything for a legal aid office.
-
-**Demo: just starting** shows the first step: drafting the report letter that asks the agency to verify the result.
-
 ## Project docs
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): structure, data flow, design rules
@@ -79,8 +60,7 @@ Claude (Anthropic) was used for:
 
 - regulatory research and checking (24 CFR 35 read on eCFR; HUD OIG reports);
 - architecture;
-- writing the code, tests and docs for both workstreams (core engine and family tools);
-- integration and QA.
+- writing the code, tests and docs for both workstreams (core engine and family tools)
 
 Product direction and decisions came from the team. Every rule citation in `src/domain/rules/lshr.ts` was checked against the eCFR text, and rules that could not be verified are marked `triggerVerified: false` and never produce a date.
 
