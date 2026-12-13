@@ -41,7 +41,7 @@ export function Evidence({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
         <header>
           <h2>Case record: {c.title}</h2>
           <p className="small">
-            Prepared {formatDate(a.asOf)} with Lead Duty (rule table {RULE_SET_VERSION}). {c.isDemo && 'DEMO: all information is made up.'}
+            Prepared {formatDate(a.asOf)} with Lead Duty. Rules: {RULE_SET_VERSION}. {c.isDemo && 'DEMO: all information is made up.'}
           </p>
           <p className="small">
             This record was organized by the family using a self-help tool. It lists events, their sources and whether each date is confirmed. It is

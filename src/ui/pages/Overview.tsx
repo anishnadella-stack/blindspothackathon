@@ -3,23 +3,13 @@ import { formatDate } from '../../domain/dates';
 import type { CaseAnalysis, LeadCase } from '../../domain/types';
 import { Badge, Card, Notice } from '../components/common';
 import { navigate } from '../hooks';
-import { OBLIGATION_STATE_LABELS, SOURCE_LABELS, STATUS_LABELS } from '../labels';
+import { OBLIGATION_STATE_LABELS, REQUEST_LABELS, SOURCE_LABELS, STATUS_LABELS } from '../labels';
 
-const REQUEST_LABELS: Record<string, string> = {
-  REQUEST_VERIFICATION: 'Report the result and ask for verification',
-  REQUEST_VERIFICATION_DATE: 'Ask for the date verification occurred',
-  REQUEST_INVESTIGATION_STATUS: 'Ask whether the environmental investigation happened',
-  REQUEST_INVESTIGATION_RESULTS: 'Ask for the investigation results and report',
-  REQUEST_HAZARD_REDUCTION_RECORDS: 'Ask for proof of repairs and the clearance report',
-  REQUEST_REPORTING_CONFIRMATION: 'Ask for confirmation of reports to the health department and HUD',
-  REQUEST_ASSISTANCE_HUD: 'Ask the HUD field office for help getting information',
-};
-export { REQUEST_LABELS };
 
 export function Overview({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
   const elig = a.eligibility;
   const tone = elig.status === 'likely' ? 'ok' : elig.status === 'unlikely' ? 'muted' : 'neutral';
-  const key = a.obligations.filter((o) => !o.ruleId.startsWith('DOCUMENTATION_'));
+  const key = a.obligations.filter((o) => !o.ruleId.startsWith('DOCUMENTATION_') || o.deadlineDate !== null);
   const qn = a.qualifyingNotification;
 
   return (

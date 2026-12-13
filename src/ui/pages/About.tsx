@@ -45,7 +45,7 @@ export function About() {
             </a>
           </li>
         </ul>
-        <p className="small">Rule table version {RULE_SET_VERSION}, checked against eCFR on December 12, 2026.</p>
+        <p className="small">Rules: {RULE_SET_VERSION}.</p>
       </Card>
 
       <Card title="Where to get help">

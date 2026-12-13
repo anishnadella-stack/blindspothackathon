@@ -82,7 +82,7 @@ export function Deadlines({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
           <a href={pw.sectionUrl} target="_blank" rel="noreferrer">
             {pw.section}
           </a>
-          ). Rule table version {RULE_SET_VERSION}.
+          ). Rules: {RULE_SET_VERSION}.
         </p>
       ) : (
         <Notice tone="warn">Choose the type of housing help under Case facts to see which section applies.</Notice>

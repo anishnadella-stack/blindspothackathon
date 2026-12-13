@@ -1,4 +1,4 @@
-import type { DocumentKind, FactSource, FactStatus, HousingPathway, ObligationState } from '../domain/types';
+import type { SuggestedRequestType, DocumentKind, FactSource, FactStatus, HousingPathway, ObligationState } from '../domain/types';
 
 export const SOURCE_LABELS: Record<FactSource, string> = {
   user_reported: 'Reported by family',
@@ -40,4 +40,14 @@ export const OBLIGATION_STATE_LABELS: Record<ObligationState, { label: string; t
   CANNOT_CALCULATE: { label: 'Cannot be calculated', tone: 'neutral' },
   COMPLETION_REPORTED: { label: 'Completion recorded', tone: 'ok' },
   DEADLINE_PASSED_NO_RECORD: { label: 'Date passed, no record of completion', tone: 'warn' },
+};
+
+export const REQUEST_LABELS: Record<SuggestedRequestType, string> = {
+  REQUEST_VERIFICATION: 'Report the result and ask for verification',
+  REQUEST_VERIFICATION_DATE: 'Ask for the date verification occurred',
+  REQUEST_INVESTIGATION_STATUS: 'Ask whether the environmental investigation happened',
+  REQUEST_INVESTIGATION_RESULTS: 'Ask for the investigation results and report',
+  REQUEST_HAZARD_REDUCTION_RECORDS: 'Ask for proof of repairs and the clearance report',
+  REQUEST_REPORTING_CONFIRMATION: 'Ask for confirmation of reports to the health department and HUD',
+  REQUEST_ASSISTANCE_HUD: 'Ask the HUD field office for help getting information',
 };
