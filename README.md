@@ -1,32 +1,57 @@
-# React + TypeScript + Vite
+# Lead Duty
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Blind Spot Hackathon: "After the headlines"**
 
-Currently, two official plugins are available:
+When a child under 6 in HUD-assisted housing has an elevated blood lead level, the Lead Safe Housing Rule (24 CFR part 35) requires a chain of steps. These are an environmental investigation within 15 days of notification, hazard reduction within 30 days of the report, and reporting to the health department and HUD. Audits by the HUD Inspector General in 2025–2026 found these steps are often not tracked. One example: 172 cases in New York that HUD had not known about. Families are the only party present for every step, but they have no way to see which steps should have happened, or when.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Lead Duty is a free, private, browser-only tool for those families. It:
 
-## React Compiler
+- records each event with its own date, source and confirmation status;
+- shows which rule steps may apply for the family's type of housing help (voucher, public housing or project-based);
+- calculates a date **only** when the event that starts the period is on record, and labels estimates;
+- lists what is unknown and which documents or written requests would fill the gap;
+- produces a printable case record.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+It is not a lawyer, a medical provider or a government agency. It does not decide that anyone broke the law.
 
-## Expanding the Oxlint configuration
+## Run it
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # local dev server
+npm test         # 50 unit + UI tests (Vitest, jsdom)
+npm run build    # type-check + static build into dist/
+npm run lint     # oxlint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The build is a static site (`base: './'`), so it can be hosted on GitHub Pages or any static host. There is no backend.
+
+## Try the demo
+
+On the start page, choose **Explore the demo case** (follow-up stage) or **Demo: just starting**. The demo case ("Maria") is entirely made up: the people, agencies, documents and dates are fictional. Dates are set relative to today.
+
+## Project docs
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): structure, data flow, design rules
+- [docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md): canonical case schema and derived analysis
+- [docs/TESTING.md](docs/TESTING.md): what is tested and how
+- [docs/PERSON_2_HANDOFF.md](docs/PERSON_2_HANDOFF.md): how family tools plug in
+- [docs/PERSON_1_BUILD_REPORT.md](docs/PERSON_1_BUILD_REPORT.md): what was built, what was verified, what is open
+
+## Privacy
+
+There are no accounts, no server and no analytics. Case data is stored in `localStorage`, and uploaded files in IndexedDB, on the user's device only. The app never asks for the child's name or birth date. "Delete all data" clears both stores.
+
+## AI tools used
+
+Claude (Anthropic) was used for:
+
+- regulatory research and checking (24 CFR 35 read on eCFR; HUD OIG reports);
+- architecture;
+- writing most of the core code, tests and docs.
+
+The team reviewed the output and made all product decisions. Every rule citation in `src/domain/rules/lshr.ts` was checked against the eCFR text, and rules that could not be verified are marked `triggerVerified: false` and never produce a date.
+
+## License
+
+MIT (add a LICENSE file before submission if the team agrees).
