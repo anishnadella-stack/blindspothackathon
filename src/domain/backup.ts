@@ -54,10 +54,21 @@ function moduleKeys(caseId: string): string[] {
 }
 
 async function blobToBase64(b: Blob): Promise<string> {
-  const bytes = new Uint8Array(await b.arrayBuffer());
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
+  if (typeof (b as Blob).arrayBuffer === 'function') {
+    const bytes = new Uint8Array(await b.arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const url = String(r.result);
+      resolve(url.slice(url.indexOf(',') + 1));
+    };
+    r.onerror = () => reject(r.error ?? new Error('Could not read a stored file.'));
+    r.readAsDataURL(b);
+  });
 }
 
 function base64ToBlob(b64: string, type: string): Blob {
