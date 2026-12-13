@@ -87,6 +87,8 @@ export interface RuleDefinition {
   appliesWhen?: 'family_reported' | 'hazards_not_ruled_out';
   /** Derived documentation duties: 10 business days after this rule's deadline. */
   documentationAfter?: boolean;
+  /** A second regulation the timing comes from (e.g. 24 CFR 35.125 for resident notice). */
+  timingSource?: { citation: string; url: string };
 }
 
 export const CORE_RULES: RuleDefinition[] = [
@@ -166,17 +168,20 @@ export const CORE_RULES: RuleDefinition[] = [
   },
   {
     ruleId: 'RESIDENT_NOTICE',
-    title: 'Notify residents of evaluation and hazard reduction',
+    title: 'Notify residents of the evaluation results',
     paragraph: '(d)',
     partyKey: 'hazardReductionParty',
-    trigger: 'INVESTIGATION_COMPLETED',
-    triggerDescription: 'Evaluation or hazard reduction activities occur. Timing is set in 24 CFR 35.125, which was not verified in our review.',
-    triggerVerified: false,
-    deadlineKind: 'not_specified',
-    deadlineDays: null,
+    trigger: 'INVESTIGATION_REPORT_RECEIVED_BY_OWNER',
+    triggerDescription:
+      'The date the designated party received the evaluation (investigation) report. 24 CFR 35.125(a) requires notice to occupants within 15 calendar days of that date. Lead Duty uses the recorded date the owner or agency received the report.',
+    triggerVerified: true,
+    deadlineKind: 'calendar_days',
+    deadlineDays: 15,
     completion: ['RESULTS_PROVIDED_TO_FAMILY'],
     plainLanguage:
-      'Residents are to be notified of evaluation and hazard reduction activities under 24 CFR 35.125. Lead Duty does not calculate this deadline. You can ask for the results in writing.',
+      'Residents are to receive a notice of the evaluation results within 15 calendar days after the designated party receives the report (24 CFR 35.125(a)). A separate notice is due within 15 calendar days after hazard reduction is completed (24 CFR 35.125(b)); Lead Duty does not calculate that second notice. Who the "designated party" is for a voucher unit is not defined in 35.1225, so check with the housing agency.',
+    documentationAfter: true,
+    timingSource: { citation: '24 CFR 35.125(a)', url: 'https://www.ecfr.gov/current/title-24/subtitle-A/part-35/subpart-A/section-35.125' },
   },
 ];
 

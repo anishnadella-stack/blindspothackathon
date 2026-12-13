@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { deleteAllData, deleteCase, setActiveCase } from './domain/caseStore';
-import { clearAllFiles } from './domain/fileStore';
+import { setActiveCase } from './domain/caseStore';
+import { deleteCaseEverywhere, deleteEverything, loadDemo } from './domain/deletion';
 import { Disclaimer } from './ui/components/common';
 import { navigate, useActiveCase, useCaseAnalysis, useHashRoute } from './ui/hooks';
 import { About } from './ui/pages/About';
@@ -32,11 +32,8 @@ function DeleteControls({ caseId }: { caseId: string }) {
         <button
           className="btn btn-small btn-danger"
           onClick={async () => {
-            if (confirm === 'case') deleteCase(caseId);
-            else {
-              deleteAllData();
-              await clearAllFiles().catch(() => undefined);
-            }
+            if (confirm === 'case') await deleteCaseEverywhere(caseId);
+            else await deleteEverything().catch(() => undefined);
             setConfirm(null);
             navigate('');
           }}
@@ -88,6 +85,16 @@ export default function App() {
           </div>
           <DeleteControls caseId={c.caseId} />
         </div>
+        {c.isDemo && (
+          <div className="demo-banner no-print" role="note">
+            <span>
+              <strong>Fictional demo.</strong> Every person, agency, document and date in this case is made up.
+            </span>
+            <button className="btn btn-small" onClick={async () => { await loadDemo(c.title.includes('follow-up') ? 'followup' : 'start'); navigate('case/overview'); }}>
+              Reset demo
+            </button>
+          </div>
+        )}
         <nav aria-label="Case sections" className="tabs no-print">
           {TABS.map((t) => (
             <a key={t.id} href={`#/case/${t.id}`} className={`tab ${t.id === current.id ? 'active' : ''}`} aria-current={t.id === current.id ? 'page' : undefined}>
