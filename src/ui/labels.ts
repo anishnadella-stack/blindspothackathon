@@ -34,12 +34,12 @@ export const DOC_KIND_LABELS: Record<DocumentKind, string> = {
 export const OBLIGATION_STATE_LABELS: Record<ObligationState, { label: string; tone: 'neutral' | 'info' | 'ok' | 'warn' | 'muted' }> = {
   NOT_ESTABLISHED: { label: 'Not established', tone: 'muted' },
   NOT_APPLICABLE_LIKELY: { label: 'Likely not applicable', tone: 'muted' },
-  AWAITING_TRIGGER: { label: 'Waiting for starting event', tone: 'neutral' },
-  TRIGGER_CLAIMED: { label: 'Estimated date (not confirmed)', tone: 'info' },
+  AWAITING_TRIGGER: { label: 'Awaiting information', tone: 'neutral' },
+  TRIGGER_CLAIMED: { label: 'Estimated', tone: 'info' },
   DEADLINE_CALCULATED: { label: 'Date calculated', tone: 'info' },
   CANNOT_CALCULATE: { label: 'Cannot be calculated', tone: 'neutral' },
-  COMPLETION_REPORTED: { label: 'Completion recorded', tone: 'ok' },
-  DEADLINE_PASSED_NO_RECORD: { label: 'Date passed, no record of completion', tone: 'warn' },
+  COMPLETION_REPORTED: { label: 'Completed', tone: 'ok' },
+  DEADLINE_PASSED_NO_RECORD: { label: 'No completion record', tone: 'warn' },
 };
 
 export const REQUEST_LABELS: Record<SuggestedRequestType, string> = {

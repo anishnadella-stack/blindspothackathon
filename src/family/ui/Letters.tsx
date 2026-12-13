@@ -74,7 +74,7 @@ export function Letters({ leadCase: c, analysis: a }: FamilyToolProps) {
     const evType: CaseEventType = kind === 'REQUEST_VERIFICATION' ? 'REPORT_SENT_TO_DESIGNATED_PARTY' : 'COMMUNICATION_SENT';
     const date = sentDate || null;
     const ev = addEvent(c.caseId, evType, { date, status: date ? sentStatus : 'unknown', datePrecision: date ? 'exact' : 'unknown', source: 'user_reported', note: `Letter: ${draft.subject}` });
-    const doc = addDocument(c.caseId, { kind: 'letter_sent', label: `Letter: ${draft.subject}`, origin: 'reported', note: 'Full text is saved in Letters & replies.' });
+    const doc = addDocument(c.caseId, { kind: 'letter_sent', label: `Letter: ${draft.subject}`, origin: 'reported', note: 'Full text is saved in Lead Duty (Letters or Response Checker).' });
     linkDocumentToEvent(c.caseId, doc.id, ev.id);
     const cleaned = draft.questions.filter((q) => q.text.trim());
     addCommunication(c.caseId, {
@@ -203,7 +203,7 @@ export function Letters({ leadCase: c, analysis: a }: FamilyToolProps) {
             <label htmlFor="letter-body">Letter text</label>
             <textarea
               id="letter-body"
-              className="letter-body"
+              className="letter-body doc-paper"
               rows={18}
               value={draft.body}
               onChange={(e) => setDraft({ ...draft, body: e.target.value })}

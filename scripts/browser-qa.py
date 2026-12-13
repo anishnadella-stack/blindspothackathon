@@ -45,8 +45,7 @@ async def main():
         ok('link persists', await pg.locator('ul[aria-label="Linked events"] li').count()>=1)
         await pg.screenshot(path='/tmp/qa/02-documents.png', full_page=True)
         # checker with PDF
-        await pg.goto(B+'#/case/family'); await pg.wait_for_timeout(200)
-        await pg.click('button[role=tab]:has-text("Response Checker")')
+        await pg.goto(B+'#/case/checker'); await pg.wait_for_timeout(300)
         await pg.select_option('#rc-source', 'new')
         await pg.set_input_files('input[aria-label="Load the reply from a PDF or text file"]', '/tmp/qa/reply.pdf'); await pg.wait_for_timeout(1500)
         t = await pg.input_value('#rc-text')
@@ -59,12 +58,11 @@ async def main():
         await pg.screenshot(path='/tmp/qa/03-checker.png', full_page=True)
         await pg.click('button:has-text("Save results")'); await pg.wait_for_timeout(300)
         # reminder
-        await pg.click('button[role=tab]:has-text("Follow-ups")'); await pg.fill('#rem-label','Call agency'); await pg.click('button:has-text("Add reminder")'); await pg.wait_for_timeout(200)
+        await pg.goto(B+'#/case/followups'); await pg.wait_for_timeout(200); await pg.fill('#rem-label','Call agency'); await pg.click('button:has-text("Add reminder")'); await pg.wait_for_timeout(200)
         # print to pdf
         await pg.goto(B+'#/case/evidence'); await pg.wait_for_timeout(300)
         await pg.emulate_media(media='print'); await pg.pdf(path='/tmp/qa/record.pdf', format='Letter', print_background=False); await pg.emulate_media(media='screen')
-        await pg.goto(B+'#/case/family'); await pg.wait_for_timeout(200)
-        await pg.click('button[role=tab]:has-text("Evidence packet")'); await pg.wait_for_timeout(200)
+        await pg.goto(B+'#/case/packet'); await pg.wait_for_timeout(300)
         await pg.emulate_media(media='print'); await pg.pdf(path='/tmp/qa/packet.pdf', format='Letter'); await pg.emulate_media(media='screen')
         ok('print PDFs produced', os.path.getsize('/tmp/qa/record.pdf')>5000 and os.path.getsize('/tmp/qa/packet.pdf')>5000)
         # backup
@@ -111,19 +109,26 @@ async def main():
         axe = open('node_modules/axe-core/axe.min.js').read()
         await pg.goto(B); await pg.click('button:has-text("Explore the demo")'); await pg.wait_for_timeout(400)
         viol={}
-        for t in ['overview','facts','timeline','deadlines','documents','family','evidence']:
+        for t in ['overview','facts','timeline','deadlines','documents','letters','checker','followups','packet','evidence']:
             await pg.goto(B+f'#/case/{t}'); await pg.wait_for_timeout(250)
             await pg.add_script_tag(content=axe)
             v = await pg.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+':'+v.nodes.length))")
             viol[t]=v
-        for tool in ['Response Checker','Follow-ups','Evidence packet']:
-            await pg.goto(B+'#/case/family'); await pg.wait_for_timeout(200); await pg.click(f'button[role=tab]:has-text("{tool}")')
-            await pg.add_script_tag(content=axe)
-            viol[tool] = await pg.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+':'+v.nodes.length))")
+        await pg.goto(B+'#/case/checker'); await pg.wait_for_timeout(300); await pg.click('button:has-text("Check this reply")'); await pg.wait_for_timeout(300)
+        await pg.screenshot(path='/tmp/qa/07-checker-2col.png', full_page=True)
+        await pg.add_script_tag(content=axe)
+        viol['checker-results'] = await pg.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+':'+v.nodes.length))")
+        await pg.goto(B+'#/case/overview'); await pg.wait_for_timeout(300); await pg.screenshot(path='/tmp/qa/08-overview.png', full_page=True)
+        await pg.goto(B+'#/case/deadlines'); await pg.wait_for_timeout(300); await pg.screenshot(path='/tmp/qa/09-steps.png')
+        await pg.goto(B+'#/case/letters'); await pg.wait_for_timeout(300); await pg.click('button:has-text("Write a draft")'); await pg.wait_for_timeout(300); await pg.screenshot(path='/tmp/qa/10-letters.png', full_page=True)
         print('AXE', json.dumps(viol))
         # mobile
         await pg.set_viewport_size({'width':390,'height':844}); await pg.goto(B+'#/case/overview'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='/tmp/qa/05-mobile.png')
+        await pg.click('button[aria-label="Open menu"]'); await pg.wait_for_timeout(300)
+        await pg.screenshot(path='/tmp/qa/05b-mobile-menu.png')
+        await pg.click('.sidebar a.side-link:has-text("Timeline")'); await pg.wait_for_timeout(300)
+        ok('mobile menu navigates', 'case/timeline' in pg.url)
         await pg.set_viewport_size({'width':820,'height':1100}); await pg.goto(B+'#/case/timeline'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='/tmp/qa/06-tablet.png')
         ext=[u for u in reqs if not u.startswith('http://localhost:4173') and not u.startswith('blob:') and not u.startswith('data:')]

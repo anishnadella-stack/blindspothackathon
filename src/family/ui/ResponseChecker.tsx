@@ -122,7 +122,7 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
       let comm: Communication | undefined = existing;
       if (!commId) {
         const ev = addEvent(c.caseId, 'COMMUNICATION_RECEIVED', { date, status: 'confirmed', datePrecision: 'exact', source: 'document', note: `Reply from ${from || 'unknown sender'}` });
-        const doc = addDocument(c.caseId, { kind: 'response_received', label: `Reply from ${from || 'unknown sender'} (${formatDate(date)})`, origin: 'reported', note: 'Full text is saved in Letters & replies.' });
+        const doc = addDocument(c.caseId, { kind: 'response_received', label: `Reply from ${from || 'unknown sender'} (${formatDate(date)})`, origin: 'reported', note: 'Full text is saved in Lead Duty (Letters or Response Checker).' });
         linkDocumentToEvent(c.caseId, doc.id, ev.id);
         comm = {
           id: familyId('comm'),
@@ -174,6 +174,7 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
 
   return (
     <div className="stack">
+      {!result && (
       <section className="card">
         <h3 className="card-title">1. The reply</h3>
         <div className="field">
@@ -235,18 +236,30 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
         </div>
         {sent.length === 0 && <p className="small">Tip: save the letters you send under Letters. Then the checker can see which of your questions a reply answers.</p>}
       </section>
+      )}
 
       {result && (
-        <>
+        <div className="rc-grid">
+          <aside className="card rc-source" aria-labelledby="rc-orig">
+            <div className="card-head">
+              <h3 className="card-title" id="rc-orig">Original reply</h3>
+              <button className="btn btn-small" onClick={() => setResult(null)}>
+                Change reply
+              </button>
+            </div>
+            <p className="small">{existing ? `${existing.counterpartName}, ${existing.date ? formatDate(existing.date) : 'date unknown'}` : `${from || 'Unknown sender'}, ${formatDate(date)}`} · kept unchanged</p>
+            <div className="doc-paper rc-text">{replyText}</div>
+          </aside>
+          <div className="stack rc-results">
           <section className="card">
-            <h3 className="card-title">2. Summary</h3>
+            <h3 className="card-title">Summary</h3>
             <p className="small">Written by Lead Duty from the reply, which is kept unchanged. It is an aid to reading, not a judgment about whether the reply is adequate. Lead Duty reads replies by looking for words and dates; it can miss or misread things, so check each point.</p>
             <ul className="list">{result.check.summary.map((s) => <li key={s}>{s}</li>)}</ul>
           </section>
 
           {result.check.questionResults.length > 0 && (
             <section className="card">
-              <h3 className="card-title">3. Your questions</h3>
+              <h3 className="card-title">Your questions</h3>
               <p className="small">Change any status if you read the reply differently. You know the situation best.</p>
               <ul className="qr-list">
                 {result.check.questionResults.map((r) => (
@@ -282,7 +295,7 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
           )}
 
           <section className="card">
-            <h3 className="card-title">4. What the reply mentions</h3>
+            <h3 className="card-title">Dates, promises and wording to clarify</h3>
             {findings.length === 0 && <p className="small">No dates, promises, documents or unclear wording were found.</p>}
             {KIND_ORDER.filter((k) => findings.some((f) => f.kind === k)).map((k) => (
               <div key={k} className="finding-group">
@@ -326,7 +339,7 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
           </section>
 
           <section className="card">
-            <h3 className="card-title">5. Save to your case</h3>
+            <h3 className="card-title">Save to your case</h3>
             <p className="small">
               Saving records the reply on your timeline (if it is new), updates your question statuses and adds only the events you ticked. Nothing
               is sent to anyone.
@@ -335,7 +348,8 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
               Save results
             </button>
           </section>
-        </>
+          </div>
+        </div>
       )}
 
       {msg && (

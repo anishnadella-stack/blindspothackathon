@@ -18,10 +18,7 @@ describe('family tools in the app', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /^explore the demo$/i }));
     await waitFor(() => expect(getActiveCase()?.isDemo).toBe(true));
-    go('#/case/family');
-    expect(screen.getByRole('tab', { name: 'Letters' })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Response Checker' }));
+    go('#/case/checker');
     fireEvent.click(screen.getByRole('button', { name: /check this reply/i }));
     expect(screen.getByText(/0 appear answered, 2 partly answered, 1 not addressed/)).toBeInTheDocument();
     expect(screen.getAllByText('What the reply says').length).toBeGreaterThan(0);
@@ -32,7 +29,7 @@ describe('family tools in the app', () => {
     expect(fam.checks.filter((k) => k.reviewed)).toHaveLength(1);
     expect(fam.communications[0].questions.map((q) => q.status)).toEqual(['not_addressed', 'partly_answered', 'partly_answered']);
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Follow-ups' }));
+    go('#/case/followups');
     fireEvent.change(screen.getByLabelText('Reminder'), { target: { value: 'Call the agency' } });
     fireEvent.change(screen.getByLabelText(/my target date/i), { target: { value: '2026-12-20' } });
     fireEvent.click(screen.getByRole('button', { name: /add reminder/i }));
@@ -47,7 +44,7 @@ describe('family tools in the app', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /very first step/i }));
     await waitFor(() => expect(getActiveCase()?.isDemo).toBe(true));
-    go('#/case/family');
+    go('#/case/letters');
     fireEvent.click(screen.getByRole('button', { name: /write a draft/i }));
     const body = screen.getByLabelText('Letter text') as HTMLTextAreaElement;
     fireEvent.change(body, { target: { value: body.value.replace('[Your name]', 'A. Parent') } });

@@ -84,3 +84,33 @@ Date: 13 Dec 2026. Branch: `feature/final-polish`, merged into `main`. This audi
 ## Deployment
 
 See FINAL_QA_REPORT.md "Final state" for the final commit, the Actions run and live-site verification.
+
+## SaaS redesign (13 Dec 2026, `feature/saas-redesign`)
+
+- **App shell:** a fixed 248 px sidebar with Lucide icons and groups (Case management, Communication, Organization). The bottom of the sidebar has Privacy & security, Settings and Delete case data. A compact top bar shows a breadcrumb, the active case and its rule status, plus a help link. On screens under 900 px the sidebar becomes a slide-in menu.
+- **Each tool has its own route:** `#/case/letters`, `/checker`, `/followups`, `/packet`. The old `#/case/family` link redirects to `#/case/letters`.
+- **Overview dashboard:**
+  - a case status panel with quick actions;
+  - four counts, all taken from case data: events, steps completed, open questions, records missing;
+  - dates from the rule and recent activity;
+  - suggested letters and outstanding items;
+  - applicability, and an all-steps table.
+- **Status labels:**
+
+  | Label | Meaning |
+  |---|---|
+  | Completed | Completion recorded |
+  | Date calculated | Date worked out from a confirmed starting event |
+  | Estimated | Date worked out from an unconfirmed starting event |
+  | Awaiting information | Starting event not recorded |
+  | Cannot be calculated | No date can be supported |
+  | No completion record | Date passed and nothing records the step |
+
+- **Response Checker:** a two-column layout. The original reply stays unchanged on the left; the analysis is on the right.
+- **Letters:** the letter editor is styled as a paper document.
+- **Timeline:** entries are color-coded by confirmation status (solid green = confirmed, amber = not yet confirmed, dashed gray = date unknown).
+- **Design system:**
+  - Inter font, bundled (no font CDN);
+  - #F8F9FB background, white surfaces, one blue accent, muted status colors;
+  - 6–10 px radii and subtle shadows.
+- **No domain logic changed.** 89/89 tests pass. In the browser QA, 23/23 checks pass, including mobile menu navigation. axe-core finds 0 WCAG A/AA violations on 11 views, after fixing low-contrast group labels.

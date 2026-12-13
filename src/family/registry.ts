@@ -41,7 +41,7 @@ let pending: { toolId: string; payload: string | null } | null = null;
 export function openFamilyTool(toolId: string, payload: string | null = null): void {
   pending = { toolId, payload };
   if (typeof window === 'undefined') return;
-  window.location.hash = '#/case/family';
+  window.location.hash = `#/case/${toolId}`;
   // If the Letters & replies tab is already open, tell it to switch tools.
   window.dispatchEvent(new CustomEvent('leadduty:open-tool', { detail: toolId }));
 }
