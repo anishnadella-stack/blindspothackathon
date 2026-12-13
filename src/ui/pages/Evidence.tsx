@@ -143,7 +143,7 @@ export function Evidence({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
             </tbody>
           </table>
           <p className="small">
-            &ldquo;Date passed, no record of completion&rdquo; means the family has no record of the step. It does not prove the step did not happen.
+            &ldquo;No completion record&rdquo; means the family has no record of the step. It does not prove the step did not happen.
           </p>
         </section>
 

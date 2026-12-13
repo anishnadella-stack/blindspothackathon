@@ -126,7 +126,7 @@ export function Timeline({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
               const info = EVENT_CATALOG[e.type];
               const issues = issuesFor(e.id);
               return (
-                <li key={e.id} className="timeline-item">
+                <li key={e.id} className={`timeline-item st-${e.status}`}>
                   {editing === e.id ? (
                     <EventForm
                       initial={{ type: e.type, date: e.date ?? '', status: e.status, source: e.source, note: e.note }}

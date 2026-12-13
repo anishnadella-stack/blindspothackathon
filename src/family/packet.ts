@@ -56,7 +56,7 @@ export function packetText(c: LeadCase, a: CaseAnalysis, fam: FamilyData, includ
   if (include.has('steps')) {
     h('Rule steps and dates');
     for (const o of a.obligations) L.push(`${o.title} (${o.citation}): ${OBLIGATION_STATE_LABELS[o.state].label}${o.deadlineDate ? `, ${formatDate(o.deadlineDate)}${o.deadlineIsEstimate ? ' (estimate)' : ''}` : ''}`);
-    L.push('"Date passed, no record of completion" means the family has no record of the step. It does not prove the step did not happen.');
+    L.push('"No completion record" means the family has no record of the step. It does not prove the step did not happen.');
   }
   if (include.has('documents')) {
     h('Documents on file');

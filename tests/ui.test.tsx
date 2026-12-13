@@ -38,7 +38,7 @@ describe('app shell', () => {
     await waitFor(() => expect(getActiveCase()?.isDemo).toBe(true));
     go('#/case/deadlines');
     const card = screen.getByRole('article', { name: 'Environmental investigation' });
-    expect(within(card).getByText(/waiting for starting event/i)).toBeInTheDocument();
+    expect(within(card).getByText(/awaiting information/i)).toBeInTheDocument();
     expect(within(card).getByText(/not calculated/i)).toBeInTheDocument();
   });
 
@@ -72,12 +72,12 @@ describe('app shell', () => {
   });
 
   it('renders registered family tools in the Letters tab', async () => {
-    if (!getFamilyTools().some((t) => t.id === 'test-tool')) {
-      registerFamilyTool({ id: 'test-tool', title: 'Test tool', description: 'desc', Component: ({ leadCase }) => <p>Tool sees {leadCase.title}</p> });
+    if (!getFamilyTools().some((t) => t.id === 'letters')) {
+      registerFamilyTool({ id: 'letters', title: 'Test tool', description: 'desc', Component: ({ leadCase }) => <p>Tool sees {leadCase.title}</p> });
     }
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /^start a case$/i }));
-    go('#/case/family');
+    go('#/case/letters');
     expect(screen.getByText(/tool sees my case/i)).toBeInTheDocument();
   });
 
