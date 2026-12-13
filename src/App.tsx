@@ -1,122 +1,142 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useRef, useState } from 'react';
+import { deleteAllData, deleteCase, setActiveCase } from './domain/caseStore';
+import { clearAllFiles } from './domain/fileStore';
+import { Disclaimer } from './ui/components/common';
+import { navigate, useActiveCase, useCaseAnalysis, useHashRoute } from './ui/hooks';
+import { About } from './ui/pages/About';
+import { Deadlines } from './ui/pages/Deadlines';
+import { Documents } from './ui/pages/Documents';
+import { Evidence } from './ui/pages/Evidence';
+import { Facts } from './ui/pages/Facts';
+import { FamilyTools } from './ui/pages/FamilyTools';
+import { Landing } from './ui/pages/Landing';
+import { Overview } from './ui/pages/Overview';
+import { Timeline } from './ui/pages/Timeline';
 
-function App() {
-  const [count, setCount] = useState(0)
+const TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'facts', label: 'Case facts' },
+  { id: 'timeline', label: 'Timeline' },
+  { id: 'deadlines', label: 'Steps & dates' },
+  { id: 'documents', label: 'Documents' },
+  { id: 'family', label: 'Letters & replies' },
+  { id: 'evidence', label: 'Case record' },
+] as const;
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+function DeleteControls({ caseId }: { caseId: string }) {
+  const [confirm, setConfirm] = useState<'case' | 'all' | null>(null);
+  if (confirm) {
+    return (
+      <div className="confirm-box" role="group" aria-label="Confirm delete">
+        <span>{confirm === 'case' ? 'Delete this case from this device?' : 'Delete every case and file from this device?'} This cannot be undone.</span>
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          className="btn btn-small btn-danger"
+          onClick={async () => {
+            if (confirm === 'case') deleteCase(caseId);
+            else {
+              deleteAllData();
+              await clearAllFiles().catch(() => undefined);
+            }
+            setConfirm(null);
+            navigate('');
+          }}
         >
-          Count is {count}
+          Delete
         </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <button className="btn btn-small" onClick={() => setConfirm(null)}>
+          Cancel
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="inline">
+      <button className="btn btn-small btn-danger-ghost" onClick={() => setConfirm('case')}>
+        Delete this case
+      </button>
+      <button className="btn btn-small btn-danger-ghost" onClick={() => setConfirm('all')}>
+        Delete all data
+      </button>
+    </div>
+  );
 }
 
-export default App
+export default function App() {
+  const route = useHashRoute();
+  const c = useActiveCase();
+  const a = useCaseAnalysis(c);
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    mainRef.current?.focus();
+    window.scrollTo(0, 0);
+  }, [route.page, route.param]);
+
+  const inCase = route.page === 'case';
+  const tab = (route.param ?? 'overview') as (typeof TABS)[number]['id'];
+
+  let body;
+  if (route.page === 'about') body = <About />;
+  else if (inCase && c && a) {
+    const current = TABS.find((t) => t.id === tab) ?? TABS[0];
+    body = (
+      <>
+        <div className="case-head">
+          <div>
+            <p className="eyebrow">{c.isDemo ? 'Demo case' : 'Your case'}</p>
+            <h1 className="case-title">{c.title}</h1>
+          </div>
+          <DeleteControls caseId={c.caseId} />
+        </div>
+        <nav aria-label="Case sections" className="tabs no-print">
+          {TABS.map((t) => (
+            <a key={t.id} href={`#/case/${t.id}`} className={`tab ${t.id === current.id ? 'active' : ''}`} aria-current={t.id === current.id ? 'page' : undefined}>
+              {t.label}
+            </a>
+          ))}
+        </nav>
+        <h2 className="sr-only">{current.label}</h2>
+        {current.id === 'overview' && <Overview c={c} a={a} />}
+        {current.id === 'facts' && <Facts key={c.caseId} c={c} />}
+        {current.id === 'timeline' && <Timeline c={c} a={a} />}
+        {current.id === 'deadlines' && <Deadlines c={c} a={a} />}
+        {current.id === 'documents' && <Documents c={c} a={a} />}
+        {current.id === 'family' && <FamilyTools c={c} a={a} />}
+        {current.id === 'evidence' && <Evidence c={c} a={a} />}
+      </>
+    );
+  } else body = <Landing />;
+
+  return (
+    <div className="app">
+      <a href="#main" className="skip-link" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>
+        Skip to content
+      </a>
+      <header className="topbar no-print">
+        <a
+          href="#/"
+          className="brand"
+          onClick={() => setActiveCase(c?.caseId ?? null)}
+        >
+          Lead Duty
+        </a>
+        <nav aria-label="Site" className="topnav">
+          {c && (
+            <a href="#/case/overview" className={inCase ? 'active' : ''}>
+              My case
+            </a>
+          )}
+          <a href="#/about" className={route.page === 'about' ? 'active' : ''}>
+            About &amp; sources
+          </a>
+        </nav>
+      </header>
+      <main id="main" ref={mainRef} tabIndex={-1} className="main">
+        {body}
+      </main>
+      <footer className="footer no-print">
+        <Disclaimer />
+      </footer>
+    </div>
+  );
+}
