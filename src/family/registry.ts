@@ -31,3 +31,29 @@ export function registerFamilyTool(tool: FamilyToolRegistration): void {
 export function getFamilyTools(): FamilyToolRegistration[] {
   return [...tools];
 }
+
+/**
+ * Cross-tab navigation into a family tool, e.g. Overview's "Draft this letter" button.
+ * The payload is read once by the tool that was opened.
+ */
+let pending: { toolId: string; payload: string | null } | null = null;
+
+export function openFamilyTool(toolId: string, payload: string | null = null): void {
+  pending = { toolId, payload };
+  if (typeof window === 'undefined') return;
+  window.location.hash = '#/case/family';
+  // If the Letters & replies tab is already open, tell it to switch tools.
+  window.dispatchEvent(new CustomEvent('leadduty:open-tool', { detail: toolId }));
+}
+
+/** Which tool the Letters & replies tab should show first (does not clear the payload). */
+export function peekPendingTool(): string | null {
+  return pending?.toolId ?? null;
+}
+
+export function takePendingPayload(toolId: string): string | null {
+  if (!pending || pending.toolId !== toolId) return null;
+  const p = pending.payload;
+  pending = null;
+  return p;
+}

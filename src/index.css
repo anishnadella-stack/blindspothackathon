@@ -88,7 +88,7 @@ a:hover { color: var(--accent-strong); }
 
 .field { margin: 0 0 0.85rem; border: 0; padding: 0; min-width: 0; }
 .field label, .field legend { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.2rem; }
-.field input:not([type='radio']):not([type='file']), .field select, .field textarea { width: 100%; font: inherit; font-size: 0.95rem; padding: 0.5rem 0.6rem; border: 1px solid #b9b5aa; border-radius: 6px; background: #fff; min-height: 44px; }
+.field input:not([type='radio']):not([type='checkbox']):not([type='file']), .field select, .field textarea { width: 100%; font: inherit; font-size: 0.95rem; padding: 0.5rem 0.6rem; border: 1px solid #b9b5aa; border-radius: 6px; background: #fff; min-height: 44px; }
 .field-error input, .field-error select { border-color: var(--danger); }
 .error-text { color: var(--danger); font-size: 0.85rem; margin: 0.2rem 0 0; }
 .radio-row { display: flex; gap: 1.25rem; flex-wrap: wrap; }

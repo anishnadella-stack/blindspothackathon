@@ -170,10 +170,21 @@ export function unlinkDocumentFromEvent(caseId: string, docId: string, eventId: 
   }));
 }
 
+function leadDutyKeys(s: Storage): string[] {
+  const keys: string[] = [];
+  for (let i = 0; i < s.length; i += 1) {
+    const k = s.key(i);
+    if (k && k.startsWith('leadduty.')) keys.push(k);
+  }
+  return keys;
+}
+
 export function deleteCase(caseId: string): void {
   const s = storage();
   if (!s) return;
   s.removeItem(CASE_PREFIX + caseId);
+  // Module data stored beside the case (e.g. family tools: leadduty.family.v1.<caseId>).
+  for (const k of leadDutyKeys(s)) if (k.endsWith('.' + caseId)) s.removeItem(k);
   writeIndex(readIndex().filter((id) => id !== caseId));
   if (getActiveCaseId() === caseId) s.removeItem(ACTIVE_KEY);
   notify();
@@ -183,6 +194,7 @@ export function deleteAllData(): void {
   const s = storage();
   if (!s) return;
   for (const id of readIndex()) s.removeItem(CASE_PREFIX + id);
+  for (const k of leadDutyKeys(s)) s.removeItem(k);
   s.removeItem(INDEX_KEY);
   s.removeItem(ACTIVE_KEY);
   notify();
