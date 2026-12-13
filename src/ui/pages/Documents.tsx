@@ -119,6 +119,10 @@ export function Documents({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
 
   const submit = async () => {
     setError(null);
+    if (file && !(file.type === 'application/pdf' || file.type.startsWith('image/') || /\.(pdf|png|jpe?g|gif|webp|heic)$/i.test(file.name))) {
+      setError('Only PDFs and photos (PNG, JPG, GIF, WebP, HEIC) can be stored. You can still record the document without a file.');
+      return;
+    }
     if (file && file.size > MAX_FILE_BYTES) {
       setError('That file is larger than 15 MB. Try a smaller photo or scan.');
       return;

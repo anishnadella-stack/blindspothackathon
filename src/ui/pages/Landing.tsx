@@ -4,7 +4,7 @@ import { createCase, listCases, setActiveCase } from '../../domain/caseStore';
 import { type DemoStage } from '../../domain/demo';
 import { loadDemo } from '../../domain/deletion';
 import { formatDate } from '../../domain/dates';
-import { Card, Disclaimer, Notice } from '../components/common';
+import { Card, Notice } from '../components/common';
 import { navigate, useActiveCase } from '../hooks';
 
 export function Landing() {
@@ -185,7 +185,6 @@ export function Landing() {
         <input key={fileKey} type="file" accept="application/json,.json" aria-label="Restore a backup file" onChange={(e) => onImport(e.target.files?.[0])} />
       </Card>
 
-      <Disclaimer />
     </div>
   );
 }

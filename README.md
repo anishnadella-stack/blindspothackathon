@@ -1,5 +1,7 @@
 # Lead Duty
 
+**Live app:** https://anishnadella-stack.github.io/blindspothackathon/
+
 **Blind Spot Hackathon: "After the headlines"**
 
 When a child under 6 in HUD-assisted housing has an elevated blood lead level, the Lead Safe Housing Rule (24 CFR part 35) requires a chain of steps. These are an environmental investigation within 15 days of notification, hazard reduction within 30 days of the report, and reporting to the health department and HUD. Audits by the HUD Inspector General in 2025–2026 found these steps are often not tracked. One example: 172 cases in New York that HUD had not known about. Families are the only party present for every step, but they have no way to see which steps should have happened, or when.
@@ -20,6 +22,8 @@ Lead Duty is a free, private, browser-only tool for those families.
   Quotes are kept separate from the tool's interpretation, and the family can correct anything.
 - **Follow-ups:** open questions, personal reminders (clearly labeled as not legal deadlines) and rule dates, each shown separately.
 - **Evidence packet and case record:** a printable summary to share with legal aid or a case worker.
+- **Complete case backup:** one file with everything, including uploaded files, that can be restored on this or another device. Without a backup, clearing browser data loses the case.
+- **PDF replies:** the Response Checker reads a PDF's text in the browser, so nothing is uploaded, and shows it to the family to correct before checking.
 
 It is not a lawyer, a medical provider or a government agency, and it does not decide that anyone broke the law.
 
@@ -28,7 +32,7 @@ It is not a lawyer, a medical provider or a government agency, and it does not d
 ```bash
 npm install
 npm run dev      # local dev server
-npm test         # 76 unit, scenario and UI tests (Vitest, jsdom)
+npm test         # 89 unit, scenario, backup and UI tests (Vitest, jsdom)
 npm run build    # type-check + static build into dist/
 npm run lint     # oxlint
 ```
@@ -63,7 +67,7 @@ The demo case, "Maria", is entirely made up: the people, agencies, documents and
 - [docs/TESTING.md](docs/TESTING.md): what is tested and how
 - [docs/PERSON_2_HANDOFF.md](docs/PERSON_2_HANDOFF.md): how family tools plug in
 - [docs/PERSON_1_BUILD_REPORT.md](docs/PERSON_1_BUILD_REPORT.md) and [docs/PERSON_2_BUILD_REPORT.md](docs/PERSON_2_BUILD_REPORT.md): what each part contains
-- [docs/INTEGRATION_REPORT.md](docs/INTEGRATION_REPORT.md) and [docs/FINAL_QA_REPORT.md](docs/FINAL_QA_REPORT.md): merge, tests, scenarios, limits
+- [docs/INTEGRATION_REPORT.md](docs/INTEGRATION_REPORT.md), [docs/FINAL_QA_REPORT.md](docs/FINAL_QA_REPORT.md) and [docs/FINAL_PRODUCT_AUDIT.md](docs/FINAL_PRODUCT_AUDIT.md): merge, tests, scenarios, audit, limits
 
 ## Privacy
 

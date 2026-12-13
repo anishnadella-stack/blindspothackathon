@@ -168,6 +168,11 @@ a:hover { color: var(--accent-strong); }
 }
 
 @media print {
+  .subtabs, .demo-banner, .card-head .card-actions, [role='tablist'] + p.small { display: none !important; }
+  tr, .obligation, .finding, li { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .record section { break-inside: auto; }
+  @page { margin: 0.6in; }
   :root { background: #fff; font-size: 12pt; }
   .no-print, .topbar, .footer, .tabs, .case-head .inline, .confirm-box { display: none !important; }
   .main { max-width: none; padding: 0; }

@@ -64,7 +64,13 @@ export default function App() {
   const a = useCaseAnalysis(c);
   const mainRef = useRef<HTMLElement>(null);
 
+  const firstRender = useRef(true);
   useEffect(() => {
+    // On first load keep the natural tab order (skip link first); on later navigation move focus to the new content.
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
     mainRef.current?.focus();
     window.scrollTo(0, 0);
   }, [route.page, route.param]);
