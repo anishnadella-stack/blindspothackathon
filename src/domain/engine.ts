@@ -9,7 +9,7 @@
  *  - A passed date with no completion record is "no record of completion", never a violation.
  *  - Rules whose trigger wording was not verified never produce a date.
  */
-import { addBusinessDays, addCalendarDays, compareISO, isValidISODate, todayISO } from './dates';
+import { addBusinessDays, addCalendarDays, compareISO, formatDate, isValidISODate, todayISO } from './dates';
 import { assessEligibility } from './eligibility';
 import { EVENT_CATALOG } from './eventCatalog';
 import { CORE_RULES, DOCUMENTATION_DAYS, PATHWAYS, type RuleDefinition } from './rules/lshr';
@@ -80,8 +80,8 @@ function baseObligation(rule: RuleDefinition, c: LeadCase): Obligation {
     ruleId: rule.ruleId,
     title: rule.title,
     responsibleParty: p ? p[rule.partyKey] : 'Depends on the housing type',
-    citation: p ? `${p.section}${rule.paragraph}` : `24 CFR part 35 ${rule.paragraph}`,
-    sourceUrl: p ? p.sectionUrl : 'https://www.ecfr.gov/current/title-24/subtitle-A/part-35',
+    citation: `${p ? `${p.section}${rule.paragraph}` : `24 CFR part 35 ${rule.paragraph}`}${rule.timingSource ? ` and ${rule.timingSource.citation}` : ''}`,
+    sourceUrl: rule.timingSource ? rule.timingSource.url : p ? p.sectionUrl : 'https://www.ecfr.gov/current/title-24/subtitle-A/part-35',
     ruleVerified: rule.triggerVerified,
     triggerDescription: rule.triggerDescription,
     triggerEventType: rule.trigger,
@@ -151,7 +151,7 @@ function evaluateRule(rule: RuleDefinition, c: LeadCase, elig: EligibilityAssess
   o.triggerStatus = trigger.status;
 
   const completionText = () =>
-    `Completion recorded${completion.date ? ` on ${completion.date}` : ' (date unknown)'}${completion.status === 'claimed' ? ' as reported, not yet documented' : ''}.`;
+    `Completion recorded${completion.date ? ` on ${formatDate(completion.date)}` : ' (date unknown)'}${completion.status === 'claimed' ? ' as reported, not yet documented' : ''}.`;
 
   if (!rule.triggerVerified || rule.deadlineKind === 'immediately' || rule.deadlineKind === 'not_specified') {
     if (completion.exists) {
@@ -201,12 +201,12 @@ function evaluateRule(rule: RuleDefinition, c: LeadCase, elig: EligibilityAssess
   const deadline = addDays(rule.deadlineKind, trigger.date, rule.deadlineDays as number);
   o.deadlineDate = deadline;
   o.deadlineIsEstimate = trigger.status !== 'confirmed';
-  const basis = `Starts from ${triggerLabel(rule)} on ${trigger.date} (${trigger.status === 'confirmed' ? 'confirmed' : 'reported, not yet confirmed in writing'}).`;
+  const basis = `Starts from ${triggerLabel(rule)} on ${formatDate(trigger.date)} (${trigger.status === 'confirmed' ? 'confirmed' : 'reported, not yet confirmed in writing'}).`;
 
   if (completion.exists) {
     o.state = 'COMPLETION_REPORTED';
     const late = completion.date && compareISO(completion.date, deadline) > 0;
-    o.explanation = `${completionText()} ${basis}${late ? ' The recorded completion date is after the calculated date. This alone does not establish a violation; dates and counting methods should be checked.' : ''}`;
+    o.explanation = `${completionText()} ${basis}${late ? ' The recorded completion date is after the calculated date. This alone does not show that anyone broke a rule; dates and counting methods should be checked.' : ''}`;
     o.nextStep = 'Ask for written proof of completion if you do not have it.';
     return o;
   }
@@ -322,7 +322,7 @@ export function detectIssues(c: LeadCase, asOf: ISODate): CaseIssue[] {
       add({
         severity: 'warning',
         kind: 'conflict',
-        message: `"${EVENT_CATALOG[type].label}" is recorded with different dates (${[...distinct].sort().join(', ')}). Lead Duty uses the earliest confirmed date. Check which is correct.`,
+        message: `"${EVENT_CATALOG[type].label}" is recorded with different dates (${[...distinct].sort().map((x) => formatDate(x)).join(', ')}). Lead Duty uses the earliest confirmed date. Check which is correct.`,
         relatedEventIds: dated.map((e) => e.id),
       });
     }
@@ -332,7 +332,7 @@ export function detectIssues(c: LeadCase, asOf: ISODate): CaseIssue[] {
     if (e.date && !isValidISODate(e.date)) {
       add({ severity: 'warning', kind: 'conflict', message: `An event has an invalid date ("${e.date}").`, relatedEventIds: [e.id] });
     } else if (e.date && compareISO(e.date, asOf) > 0) {
-      add({ severity: 'warning', kind: 'conflict', message: `"${EVENT_CATALOG[e.type].label}" is dated in the future (${e.date}).`, relatedEventIds: [e.id] });
+      add({ severity: 'warning', kind: 'conflict', message: `"${EVENT_CATALOG[e.type].label}" is dated in the future (${formatDate(e.date)}).`, relatedEventIds: [e.id] });
     }
   }
 
@@ -341,7 +341,7 @@ export function detectIssues(c: LeadCase, asOf: ISODate): CaseIssue[] {
     for (const type of ['VERIFICATION_OCCURRED', 'NOTIFICATION_BY_PROVIDER_OR_HEALTH_DEPT', 'REPORT_SENT_TO_DESIGNATED_PARTY'] as CaseEventType[]) {
       const ev = firstDate(c, type);
       if (ev && compareISO(ev.date, sample) < 0) {
-        add({ severity: 'warning', kind: 'conflict', message: `"${EVENT_CATALOG[type].label}" (${ev.date}) is dated before the blood sample (${sample}).`, relatedEventIds: [ev.id] });
+        add({ severity: 'warning', kind: 'conflict', message: `"${EVENT_CATALOG[type].label}" (${formatDate(ev.date)}) is dated before the blood sample (${formatDate(sample)}).`, relatedEventIds: [ev.id] });
       }
     }
   }
@@ -423,7 +423,7 @@ export function suggestRequests(c: LeadCase, obligations: Obligation[], elig: El
     out.push({ type: 'REQUEST_REPORTING_CONFIRMATION', recipientRole: 'owner', reason: 'You have no record that the case was reported to the health department and HUD.', relatedRuleId: 'REPORT_TO_HUD' });
   }
   if (obligations.some((o) => o.state === 'DEADLINE_PASSED_NO_RECORD')) {
-    out.push({ type: 'REQUEST_ASSISTANCE_HUD', recipientRole: 'hud_field_office', reason: 'At least one calculated date has passed with no record of completion. You can ask HUD for help getting information. This is a request for assistance, not a finding of a violation.', relatedRuleId: null });
+    out.push({ type: 'REQUEST_ASSISTANCE_HUD', recipientRole: 'hud_field_office', reason: 'At least one calculated date has passed with no record of completion. You can ask HUD for help getting information. This is a request for help, not a finding that anyone broke a rule.', relatedRuleId: null });
   }
   return out;
 }

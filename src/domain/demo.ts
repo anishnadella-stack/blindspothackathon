@@ -69,7 +69,7 @@ export function buildDemoCase(stage: DemoStage = 'followup', today = todayISO())
   });
   const delivered = makeEvent('REPORT_RECEIVED_BY_DESIGNATED_PARTY', { date: d(-32), source: 'document', status: 'confirmed', datePrecision: 'exact', documentIds: [receipt.id] });
   const verified = makeEvent('VERIFICATION_OCCURRED', { date: d(-30), source: 'written_confirmation', status: 'confirmed', datePrecision: 'exact', documentIds: [confirmEmail.id], note: 'Agency email states the doctor’s office confirmed the result on this date.' });
-  const investigated = makeEvent('INVESTIGATION_COMPLETED', { date: d(-21), source: 'written_confirmation', status: 'claimed', datePrecision: 'exact', documentIds: [reply.id], note: 'Reply says an "inspection" was completed. Unclear whether it was a full environmental investigation.' });
+  const investigated = makeEvent('INVESTIGATION_COMPLETED', { date: d(-21), source: 'user_reported', status: 'claimed', datePrecision: 'approximate', documentIds: [reply.id], note: 'The family remembers inspectors visiting around this date. The agency reply says an "inspection" was completed but gives no date, and does not say it was a full environmental investigation.' });
   const replyEvt = makeEvent('COMMUNICATION_RECEIVED', { date: d(-12), source: 'document', status: 'confirmed', datePrecision: 'exact', documentIds: [reply.id], note: 'Reply from housing agency.' });
   receipt.linkedEventIds = [delivered.id];
   confirmEmail.linkedEventIds = [verified.id];

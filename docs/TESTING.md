@@ -6,7 +6,7 @@ npm run build     # tsc -b (strict type-check) + vite build
 npm run lint      # oxlint
 ```
 
-Last verified run: **76 tests in 7 files, all passing**; build and lint are clean. Family-tool tests are described in PERSON_2_BUILD_REPORT.md, and the integration scenarios A–H are in `tests/scenarios.test.ts` (see FINAL_QA_REPORT.md).
+Last verified run: **89 tests in 8 files, all passing** (including `tests/backup.test.ts` for backup, restore, corruption, duplicate ids, attachments and deletion); build and lint are clean. Family-tool tests are described in PERSON_2_BUILD_REPORT.md, and the integration scenarios A–H are in `tests/scenarios.test.ts` (see FINAL_QA_REPORT.md).
 
 All engine tests pass an explicit `asOf` date, so results do not depend on the day they run. The demo case is built relative to that date.
 
@@ -65,3 +65,26 @@ All engine tests pass an explicit `asOf` date, so results do not depend on the d
 - IndexedDB file upload, open and delete. jsdom has no IndexedDB. Upload needs a manual check in a real browser.
 - Print output. Checked by CSS only; needs a manual print preview.
 - Screen-reader pass. Markup follows labeled-control and landmark patterns but has not been tested with NVDA or VoiceOver.
+
+
+## Manual browser tests (final audit)
+
+These were run in a real Chrome browser driven by Playwright, against the production build served under `/blindspothackathon/`. The script is `scripts/browser-qa.py`. **These are not unit tests:** they upload real files, read real IndexedDB, print real PDFs and press real keys.
+
+| Check | Result |
+|---|---|
+| Demo loads; refreshing a nested tab (`#/case/deadlines`) works | Pass |
+| PDF and PNG upload, categorized, linked to an event, still there after refresh (IndexedDB) | Pass |
+| `.exe` rejected; a 16 MB PDF rejected | Pass |
+| Response Checker reads a real PDF reply locally; finds the brush-off phrase, confidence levels and a date conflict with the timeline | Pass |
+| Print to PDF of the case record (3 pages) and evidence packet (4 pages); pages rendered and reviewed | Pass |
+| Complete backup downloaded with 2 files and family data | Pass |
+| A second case shows none of the first case's documents | Pass |
+| "Delete all data" leaves no `leadduty.*` keys and no IndexedDB files | Pass |
+| Restore brings back the case, files and letters; restoring again asks before overwriting; "keep both" gives 2 cases | Pass |
+| Deleting one case removes only its files (4 → 2) | Pass |
+| Keyboard: first Tab goes to "Skip to content", then the header, then "Start a case" | Pass (after fix) |
+| axe-core WCAG A/AA on 10 views: 0 violations | Pass |
+| No requests from the app to any outside host; no console errors | Pass |
+
+Still manual-only and **not done**: a screen-reader session, and printing from Safari and Firefox.

@@ -1,13 +1,13 @@
 import { ELIGIBILITY_LABELS } from '../../domain/eligibility';
 import { formatDate } from '../../domain/dates';
 import type { CaseAnalysis, LeadCase } from '../../domain/types';
-import { Badge, Card, Notice } from '../components/common';
+import { Badge, Card } from '../components/common';
 import { openFamilyTool } from '../../family/registry';
 import { navigate } from '../hooks';
 import { OBLIGATION_STATE_LABELS, REQUEST_LABELS, SOURCE_LABELS, STATUS_LABELS } from '../labels';
 
 
-export function Overview({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
+export function Overview({ a }: { c: LeadCase; a: CaseAnalysis }) {
   const elig = a.eligibility;
   const tone = elig.status === 'likely' ? 'ok' : elig.status === 'unlikely' ? 'muted' : 'neutral';
   const key = a.obligations.filter((o) => !o.ruleId.startsWith('DOCUMENTATION_') || o.deadlineDate !== null);
@@ -15,7 +15,6 @@ export function Overview({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
 
   return (
     <div className="stack">
-      {c.isDemo && <Notice>This is a demo case with made-up information. Feel free to change anything.</Notice>}
 
       <Card title="Does the housing rule possibly apply?" actions={<button className="btn btn-small" onClick={() => navigate('case/facts')}>Edit facts</button>}>
         <p>
@@ -89,7 +88,7 @@ export function Overview({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
             <tr>
               <th scope="col">Step</th>
               <th scope="col">Status</th>
-              <th scope="col">Date</th>
+              <th scope="col">Due date</th>
             </tr>
           </thead>
           <tbody>
@@ -99,7 +98,7 @@ export function Overview({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
                 <td>
                   <Badge tone={OBLIGATION_STATE_LABELS[o.state].tone}>{OBLIGATION_STATE_LABELS[o.state].label}</Badge>
                 </td>
-                <td>{o.deadlineDate ? `${formatDate(o.deadlineDate)}${o.deadlineIsEstimate ? ' (estimate)' : ''}` : '—'}</td>
+                <td>{o.deadlineDate ? `${formatDate(o.deadlineDate)} (calculated${o.deadlineIsEstimate ? ', estimate' : ''})` : '—'}</td>
               </tr>
             ))}
           </tbody>

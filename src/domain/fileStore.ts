@@ -50,3 +50,23 @@ export async function clearAllFiles(): Promise<void> {
     /* nothing stored */
   }
 }
+
+export async function listFileIds(): Promise<string[]> {
+  try {
+    return (await run<IDBValidKey[]>('readonly', (s) => s.getAllKeys())).map(String);
+  } catch {
+    return [];
+  }
+}
+
+/** Removes stored files whose document no longer exists in any case (e.g. after a crash mid-delete). */
+export async function pruneOrphanFiles(validDocIds: Set<string>): Promise<number> {
+  let n = 0;
+  for (const id of await listFileIds()) {
+    if (!validDocIds.has(id)) {
+      await deleteFile(id);
+      n += 1;
+    }
+  }
+  return n;
+}

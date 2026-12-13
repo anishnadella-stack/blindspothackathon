@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { getActiveCase } from '../src/domain/caseStore';
@@ -13,10 +13,11 @@ function go(hash: string) {
 }
 
 describe('family tools in the app', () => {
-  it('demo journey: check the reply, save, see open questions, add a personal reminder', () => {
+  it('demo journey: check the reply, save, see open questions, add a personal reminder', async () => {
     window.location.hash = '#/';
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /explore the demo case/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^explore the demo$/i }));
+    await waitFor(() => expect(getActiveCase()?.isDemo).toBe(true));
     go('#/case/family');
     expect(screen.getByRole('tab', { name: 'Letters' })).toBeInTheDocument();
 
@@ -41,10 +42,11 @@ describe('family tools in the app', () => {
     expect(screen.getByRole('heading', { name: 'Dates from the rule' })).toBeInTheDocument();
   });
 
-  it('letters: draft is editable and saving adds a timeline event and tracked questions', () => {
+  it('letters: draft is editable and saving adds a timeline event and tracked questions', async () => {
     window.location.hash = '#/';
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /demo: just starting/i }));
+    fireEvent.click(screen.getByRole('button', { name: /very first step/i }));
+    await waitFor(() => expect(getActiveCase()?.isDemo).toBe(true));
     go('#/case/family');
     fireEvent.click(screen.getByRole('button', { name: /write a draft/i }));
     const body = screen.getByLabelText('Letter text') as HTMLTextAreaElement;

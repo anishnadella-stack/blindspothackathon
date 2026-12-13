@@ -203,3 +203,39 @@ describe('follow-up de-duplication', () => {
     expect(open[0].firstAsked).toBe('2026-11-01');
   });
 });
+
+describe('checker improvements (final audit)', () => {
+  it('flags "we have taken all required steps" as general wording', () => {
+    const c = covered();
+    const out = checkResponse({ text: 'We have taken all required steps.', responseDate: '2026-12-01', questions: [], leadCase: c });
+    expect(out.findings.some((f) => f.kind === 'ambiguity' && /does not say which steps/.test(f.interpretation))).toBe(true);
+  });
+
+  it('marks a date that already matches the timeline so it is not offered again', () => {
+    const c = covered();
+    addEvent(c.caseId, 'VERIFICATION_OCCURRED', { date: '2026-11-13', status: 'confirmed' });
+    const out = checkResponse({ text: 'We verified the result with the clinic on November 13, 2026.', responseDate: '2026-12-01', questions: [], leadCase: getCase(c.caseId)! });
+    const d = out.findings.find((f) => f.kind === 'date')!;
+    expect(d.matchesTimeline).toBe(true);
+    expect(out.findings.some((f) => f.kind === 'inconsistency')).toBe(false);
+  });
+
+  it('gives every finding a confidence level and flags relative dates as low confidence', () => {
+    const c = covered();
+    const out = checkResponse({ text: 'An HQS inspection was done on the 5th of November. We will send the report next week.', responseDate: '2026-12-01', questions: [], leadCase: c });
+    expect(out.findings.every((f) => f.confidence)).toBe(true);
+    expect(out.findings.find((f) => f.kind === 'date' && f.date === '2026-11-05')).toBeTruthy();
+    expect(out.findings.some((f) => f.kind === 'date' && f.confidence === 'low' && /next week/.test(f.interpretation))).toBe(true);
+    expect(out.findings.some((f) => /Housing Quality Standards/.test(f.interpretation))).toBe(true);
+    expect(out.summary.join(' ')).not.toMatch(/sentence/);
+  });
+
+  it('packet leaves the blood lead value out unless chosen', () => {
+    const c = covered();
+    const a = analyzeCase(getCase(c.caseId)!, TODAY);
+    const without = packetText(getCase(c.caseId)!, a, getFamilyData(c.caseId), new Set(['summary']));
+    expect(without).not.toContain('6.2');
+    const withIt = packetText(getCase(c.caseId)!, a, getFamilyData(c.caseId), new Set(['summary', 'result']));
+    expect(withIt).toContain('6.2');
+  });
+});

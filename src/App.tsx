@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { deleteAllData, deleteCase, setActiveCase } from './domain/caseStore';
-import { clearAllFiles } from './domain/fileStore';
+import { setActiveCase } from './domain/caseStore';
+import { deleteCaseEverywhere, deleteEverything, loadDemo } from './domain/deletion';
 import { Disclaimer } from './ui/components/common';
 import { navigate, useActiveCase, useCaseAnalysis, useHashRoute } from './ui/hooks';
 import { About } from './ui/pages/About';
@@ -23,7 +23,7 @@ const TABS = [
   { id: 'evidence', label: 'Case record' },
 ] as const;
 
-function DeleteControls({ caseId }: { caseId: string }) {
+export function DeleteControls({ caseId }: { caseId: string }) {
   const [confirm, setConfirm] = useState<'case' | 'all' | null>(null);
   if (confirm) {
     return (
@@ -32,11 +32,8 @@ function DeleteControls({ caseId }: { caseId: string }) {
         <button
           className="btn btn-small btn-danger"
           onClick={async () => {
-            if (confirm === 'case') deleteCase(caseId);
-            else {
-              deleteAllData();
-              await clearAllFiles().catch(() => undefined);
-            }
+            if (confirm === 'case') await deleteCaseEverywhere(caseId);
+            else await deleteEverything().catch(() => undefined);
             setConfirm(null);
             navigate('');
           }}
@@ -67,7 +64,13 @@ export default function App() {
   const a = useCaseAnalysis(c);
   const mainRef = useRef<HTMLElement>(null);
 
+  const firstRender = useRef(true);
   useEffect(() => {
+    // On first load keep the natural tab order (skip link first); on later navigation move focus to the new content.
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
     mainRef.current?.focus();
     window.scrollTo(0, 0);
   }, [route.page, route.param]);
@@ -86,8 +89,17 @@ export default function App() {
             <p className="eyebrow">{c.isDemo ? 'Demo case' : 'Your case'}</p>
             <h1 className="case-title">{c.title}</h1>
           </div>
-          <DeleteControls caseId={c.caseId} />
         </div>
+        {c.isDemo && (
+          <div className="demo-banner no-print" role="note">
+            <span>
+              <strong>Fictional demo.</strong> Every person, agency, document and date in this case is made up.
+            </span>
+            <button className="btn btn-small" onClick={async () => { await loadDemo(c.title.includes('follow-up') ? 'followup' : 'start'); navigate('case/overview'); }}>
+              Reset demo
+            </button>
+          </div>
+        )}
         <nav aria-label="Case sections" className="tabs no-print">
           {TABS.map((t) => (
             <a key={t.id} href={`#/case/${t.id}`} className={`tab ${t.id === current.id ? 'active' : ''}`} aria-current={t.id === current.id ? 'page' : undefined}>
@@ -97,7 +109,18 @@ export default function App() {
         </nav>
         <h2 className="sr-only">{current.label}</h2>
         {current.id === 'overview' && <Overview c={c} a={a} />}
-        {current.id === 'facts' && <Facts key={c.caseId} c={c} />}
+        {current.id === 'facts' && (
+          <>
+            <Facts key={c.caseId} c={c} />
+            <section className="card danger-zone" aria-labelledby="dz">
+              <h2 className="card-title" id="dz">
+                Delete data
+              </h2>
+              <p className="small">Deleting removes this case, its letters, replies, reminders and uploaded files from this device. Download a complete backup first (Case record) if you may need it.</p>
+              <DeleteControls caseId={c.caseId} />
+            </section>
+          </>
+        )}
         {current.id === 'timeline' && <Timeline c={c} a={a} />}
         {current.id === 'deadlines' && <Deadlines c={c} a={a} />}
         {current.id === 'documents' && <Documents c={c} a={a} />}

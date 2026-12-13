@@ -4,6 +4,7 @@ import { ELIGIBILITY_LABELS } from '../../domain/eligibility';
 import { EVENT_CATALOG } from '../../domain/eventCatalog';
 import { PATHWAYS, RULE_SET_VERSION } from '../../domain/rules/lshr';
 import type { CaseAnalysis, LeadCase } from '../../domain/types';
+import { BackupPanel } from '../components/BackupPanel';
 import { DOC_KIND_LABELS, OBLIGATION_STATE_LABELS, PATHWAY_LABELS, SOURCE_LABELS, STATUS_LABELS } from '../labels';
 
 function download(name: string, text: string, type = 'application/json') {
@@ -33,9 +34,12 @@ export function Evidence({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
         </button>
       </div>
       <p className="small no-print">
-        The case file contains your entries and document names, but not the uploaded files themselves. Keep it somewhere safe; it may contain health
-        information.
+        The basic case file (JSON) holds the case facts, timeline and document names only. For everything, including letters, replies, reminders and
+        uploaded files, use the complete backup below.
       </p>
+      <div className="no-print">
+        <BackupPanel c={c} />
+      </div>
 
       <article className="record" aria-label="Case record">
         <header>

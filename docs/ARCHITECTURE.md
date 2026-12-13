@@ -68,3 +68,10 @@ tests/                 domain, store and UI tests
 ## Not built (by decision)
 
 These are out of scope: OCR, a hazard photo classifier, automatic HUD property lookup, calendar export, Spanish and multi-user mode. See the build report.
+
+## Added in the final audit
+
+- `src/domain/backup.ts`: complete backup and restore, with collision-safe id remapping.
+- `src/domain/deletion.ts`: deletes a case and its IndexedDB files; also handles demo reset.
+- `src/family/pdfText.ts`: pdf.js text extraction. It is lazy-loaded, so the main bundle is unaffected, and runs in a local worker with no network.
+- **Resident notice:** `RESIDENT_NOTICE` is now a verified rule, 15 calendar days after the investigation report is received, per 24 CFR 35.125(a). Rules can carry a `timingSource` citation.

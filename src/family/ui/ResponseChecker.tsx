@@ -13,6 +13,7 @@ import {
 import { addCommunication, familyId, openQuestions, saveCheck, updateQuestion, useFamilyData } from '../familyStore';
 import type { Communication, Finding, QuestionResult, ResponseCheck } from '../model';
 import { checkResponse } from '../responseChecker';
+import { extractPdfText } from '../pdfText';
 
 const KIND_LABELS: Record<Finding['kind'], string> = {
   date: 'Dates mentioned',
@@ -22,6 +23,7 @@ const KIND_LABELS: Record<Finding['kind'], string> = {
   ambiguity: 'General wording to clarify',
   inconsistency: 'Does not match your records',
 };
+const CONF = { high: 'High', medium: 'Medium', low: 'Low' } as const;
 const KIND_ORDER: Finding['kind'][] = ['inconsistency', 'commitment', 'date', 'document', 'next_step', 'ambiguity'];
 
 const STATUS_LABELS: Record<QuestionResult['status'], string> = {
@@ -75,10 +77,34 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
     setToAdd({});
   };
 
+  const [reading, setReading] = useState(false);
   const loadFile = async (f: File | undefined) => {
+    setError(null);
+    setMsg(null);
     if (!f) return;
+    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+      if (f.size > 15 * 1024 * 1024) {
+        setError('That PDF is larger than 15 MB.');
+        return;
+      }
+      setReading(true);
+      try {
+        const r = await extractPdfText(f);
+        setText(r.text);
+        setMsg(
+          r.looksScanned
+            ? 'This PDF has little or no readable text. It is probably a scan or photo, which Lead Duty cannot read. Please type the words of the reply into the box.'
+            : `Read the text of ${r.pages} page(s) on this device. Check it in the box below and fix anything that came out wrong before checking.`,
+        );
+      } catch {
+        setError('Lead Duty could not read this PDF. Please type or paste the words of the reply.');
+      } finally {
+        setReading(false);
+      }
+      return;
+    }
     if (!/text|plain/.test(f.type) && !/\.txt$/i.test(f.name)) {
-      setError('Only plain text (.txt) files can be read here. For a PDF or photo, type or paste the words of the reply, and add the file under Documents.');
+      setError('Only PDF and plain text (.txt) files can be read here. For a photo of a letter, type the words of the reply, and add the photo under Documents.');
       return;
     }
     setText(await f.text());
@@ -190,10 +216,11 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
             )}
             <div className="field">
               <label htmlFor="rc-text">Text of the reply</label>
-              <p className="hint">Paste an email or type the words of a letter. You can also load a .txt file.</p>
+              <p className="hint">Paste an email or type the words of a letter. You can also load a PDF or .txt file; its text is read on this device and shown here so you can correct it first.</p>
               <textarea id="rc-text" rows={8} value={text} onChange={(e) => setText(e.target.value)} />
             </div>
-            <input type="file" accept=".txt,text/plain" aria-label="Load reply from a text file" onChange={(e) => loadFile(e.target.files?.[0])} />
+            <input type="file" accept=".txt,text/plain,.pdf,application/pdf" aria-label="Load the reply from a PDF or text file" onChange={(e) => loadFile(e.target.files?.[0])} />
+            {reading && <p className="small" role="status">Reading the PDF on this device…</p>}
           </>
         )}
         {error && (
@@ -213,7 +240,7 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
         <>
           <section className="card">
             <h3 className="card-title">2. Summary</h3>
-            <p className="small">Written by Lead Duty from the reply. It is an aid to reading, not a judgment about whether the reply is adequate.</p>
+            <p className="small">Written by Lead Duty from the reply, which is kept unchanged. It is an aid to reading, not a judgment about whether the reply is adequate. Lead Duty reads replies by looking for words and dates; it can miss or misread things, so check each point.</p>
             <ul className="list">{result.check.summary.map((s) => <li key={s}>{s}</li>)}</ul>
           </section>
 
@@ -233,6 +260,9 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
                       <div>
                         <p className="label-interp">Lead Duty’s reading</p>
                         <p className="small">{r.interpretation}</p>
+                        <p className="conf">
+                          Confidence: <strong>{CONF[r.confidence ?? 'medium']}</strong> · You can change the status.
+                        </p>
                         <label className="small" htmlFor={`qs-${r.questionId}`}>
                           Status
                         </label>
@@ -266,6 +296,10 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
                         <blockquote className="reply-quote">“{f.quote}”</blockquote>
                         <p className="label-interp">Lead Duty’s reading</p>
                         <p className="small">{f.interpretation}</p>
+                        <p className="conf">
+                          Confidence: <strong>{CONF[f.confidence ?? 'medium']}</strong> · Please check this against the reply.
+                          {f.matchesTimeline && ' This date already matches your timeline.'}
+                        </p>
                         {f.dateNote && <p className="small">{f.dateNote}</p>}
                         <div className="inline">
                           {(f.kind === 'date' || f.kind === 'commitment' || f.kind === 'inconsistency') && (
@@ -274,7 +308,7 @@ export function ResponseChecker({ leadCase: c }: FamilyToolProps) {
                               <input type="date" value={f.date ?? ''} onChange={(e) => setFinding(f.id, { date: e.target.value || null })} aria-label="Correct the date" />
                             </label>
                           )}
-                          {f.kind === 'date' && f.relatedEventType && ADDABLE.includes(f.relatedEventType as CaseEventType) && !f.relatedEventType.startsWith('COMM') && (
+                          {f.kind === 'date' && f.date && !f.matchesTimeline && f.relatedEventType && ADDABLE.includes(f.relatedEventType as CaseEventType) && !f.relatedEventType.startsWith('COMM') && (
                             <label className="radio small">
                               <input type="checkbox" checked={!!toAdd[f.id]} onChange={(e) => setToAdd({ ...toAdd, [f.id]: e.target.checked })} />
                               Add “{EVENT_CATALOG[f.relatedEventType as CaseEventType].label}” to my timeline (not yet confirmed)

@@ -107,3 +107,19 @@ Each obligation carries:
 | IndexedDB | database `leadduty-files`, store `files` | File blobs, keyed by document id |
 
 Export and import use the case JSON only (no file bytes). `parseImportedCase` checks the structure before accepting a file.
+
+## Family-tools data (`leadduty.family.v1.<caseId>`)
+
+`src/family/model.ts` defines `FamilyData` with these fields:
+
+- `communications`: letters sent and replies received, with their tracked questions;
+- `checks`: Response Checker results, including findings with `confidence` and `matchesTimeline`;
+- `reminders`: personal reminders.
+
+Every communication links to a canonical `CaseEvent` and `CaseDocument`.
+
+## Complete backup (`lead-duty-complete-backup`, version 1)
+
+`{ format, version, createdAt, case: LeadCase, moduleData: { "family.v1": FamilyData, ... }, files: [{ documentId, name, type, size, base64 }], missingFiles }`
+
+The format is validated by `parseBackup` and restored by `restoreBackup(backup, 'new' | 'copy' | 'replace')` in `src/domain/backup.ts`.

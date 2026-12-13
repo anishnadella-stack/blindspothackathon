@@ -35,3 +35,4 @@ details summary { cursor: pointer; }
 @media print { .packet .packet-pre { font-size: 10pt; } }
 .block-note { display: block; color: var(--ok); margin-top: 0.15rem; }
 .radio > span { display: inline; }
+.conf { font-size: 0.8rem; color: #4a5157; margin: 0.2rem 0 0.4rem; }

@@ -2,9 +2,10 @@ import { DOC_KIND_LABELS, EVENT_CATALOG, formatDate, OBLIGATION_STATE_LABELS, PA
 import { allQuestions } from './familyStore';
 import type { FamilyData } from './model';
 
-export type Section = 'summary' | 'timeline' | 'steps' | 'documents' | 'letters' | 'checks' | 'questions' | 'followups';
+export type Section = 'result' | 'summary' | 'timeline' | 'steps' | 'documents' | 'letters' | 'checks' | 'questions' | 'followups';
 export const SECTIONS: { id: Section; label: string }[] = [
   { id: 'summary', label: 'Case summary' },
+  { id: 'result', label: 'Include the blood lead result value (health information; off unless you choose it)' },
   { id: 'timeline', label: 'Timeline of events' },
   { id: 'steps', label: 'Rule steps and dates' },
   { id: 'documents', label: 'Documents on file' },
@@ -32,14 +33,18 @@ export function packetText(c: LeadCase, a: CaseAnalysis, fam: FamilyData, includ
   const h = (t: string) => L.push('', t.toUpperCase(), '-'.repeat(t.length));
   L.push(`LEAD DUTY CASE PACKET: ${c.title}`, `Prepared ${formatDate(a.asOf)} by the family using Lead Duty, a self-help organizer.`);
   if (c.isDemo) L.push('DEMO: all people, places and documents are made up.');
-  L.push('This packet lists what the family has recorded and where each fact came from. It is not a legal finding and does not say that anyone violated a law.');
+  L.push('This packet lists what the family has recorded and where each fact came from. It is not a legal finding and is not a finding that anyone broke a rule.');
   const events = [...c.events].sort((x, y) => (x.date ?? '9999').localeCompare(y.date ?? '9999'));
   if (include.has('summary')) {
     h('Case summary');
     L.push(`Housing assistance: ${PATHWAY_LABELS[c.housing.pathway]} (${SOURCE_LABELS[c.housing.pathwaySource]})`);
     L.push(`Child under 6 when tested: ${c.childUnder6}`);
     L.push(`Built before 1978: ${c.property.builtBefore1978}`);
-    L.push(`Blood lead result: ${c.bloodLead.value ?? 'not entered'} ${unit(c.bloodLead.unit)}, ${c.bloodLead.sampleType}, ${c.bloodLead.confirmation}; drawn ${formatDate(c.bloodLead.testDate)}`);
+    L.push(
+      include.has('result')
+        ? `Blood lead result: ${c.bloodLead.value ?? 'not entered'} ${unit(c.bloodLead.unit)}, ${c.bloodLead.sampleType}, ${c.bloodLead.confirmation}; drawn ${formatDate(c.bloodLead.testDate)}`
+        : `Blood lead result: on file (value left out of this packet); drawn ${formatDate(c.bloodLead.testDate)}`,
+    );
     L.push(`Does the rule possibly apply? ${a.eligibility.status.replace('_', ' ')}`);
     if (a.unknowns.length) L.push('Still unknown:', ...a.unknowns.map((u) => `- ${u}`));
   }

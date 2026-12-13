@@ -138,7 +138,7 @@ describe('duty engine: triggers', () => {
     c.events.push(makeEvent('INVESTIGATION_COMPLETED', { date: '2026-11-25', status: 'confirmed' }));
     const inv = ob(c, 'ENVIRONMENTAL_INVESTIGATION');
     expect(inv.state).toBe('COMPLETION_REPORTED');
-    expect(inv.explanation).toContain('does not establish a violation');
+    expect(inv.explanation).toContain('does not show that anyone broke a rule');
   });
 
   it('starts the 30-day hazard reduction period only from the report-received date', () => {
@@ -172,7 +172,15 @@ describe('duty engine: triggers', () => {
     const hud = ob(c, 'REPORT_TO_HUD');
     expect(hud.ruleVerified).toBe(false);
     expect(hud.deadlineDate).toBeNull();
-    expect(ob(c, 'RESIDENT_NOTICE').deadlineDate).toBeNull();
+  });
+
+  it('calculates resident notice 15 calendar days after the report is received (24 CFR 35.125(a))', () => {
+    const c = coveredVoucherCase();
+    c.events.push(makeEvent('INVESTIGATION_REPORT_RECEIVED_BY_OWNER', { date: '2026-12-01', status: 'confirmed' }));
+    const rn = ob(c, 'RESIDENT_NOTICE');
+    expect(rn.deadlineDate).toBe('2026-12-16');
+    expect(rn.citation).toBe('24 CFR 35.1225(d) and 24 CFR 35.125(a)');
+    expect(rn.sourceUrl).toContain('section-35.125');
   });
 
   it('derives HUD documentation 10 business days after a calculated deadline', () => {
