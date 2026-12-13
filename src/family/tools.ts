@@ -1,6 +1,2 @@
-/**
- * Person 2 adds one import per family tool here, e.g.:
- *   import './letters';
- * Each imported module calls registerFamilyTool(...) from '../api'.
- */
-export {};
+// Family tools register themselves when imported (see src/family/registry.ts).
+import './index';

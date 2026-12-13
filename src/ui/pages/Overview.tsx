@@ -2,6 +2,7 @@ import { ELIGIBILITY_LABELS } from '../../domain/eligibility';
 import { formatDate } from '../../domain/dates';
 import type { CaseAnalysis, LeadCase } from '../../domain/types';
 import { Badge, Card, Notice } from '../components/common';
+import { openFamilyTool } from '../../family/registry';
 import { navigate } from '../hooks';
 import { OBLIGATION_STATE_LABELS, REQUEST_LABELS, SOURCE_LABELS, STATUS_LABELS } from '../labels';
 
@@ -69,13 +70,16 @@ export function Overview({ c, a }: { c: LeadCase; a: CaseAnalysis }) {
               <li key={r.type}>
                 <strong>{REQUEST_LABELS[r.type]}</strong>
                 <br />
-                <span className="small">{r.reason}</span>
+                <span className="small">{r.reason}</span>{' '}
+                <button className="link-btn small" onClick={() => openFamilyTool('letters', r.type)}>
+                  Draft this letter
+                </button>
               </li>
             ))}
           </ul>
         )}
         <p className="small">
-          Letters for these requests are prepared in <button className="link-btn" onClick={() => navigate('case/family')}>Family tools</button>.
+          Letters are drafted under <button className="link-btn" onClick={() => navigate('case/family')}>Letters &amp; replies</button>. You edit and send them yourself.
         </p>
       </Card>
 
